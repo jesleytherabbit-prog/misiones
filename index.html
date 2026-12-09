@@ -1024,6 +1024,57 @@ footer{text-align:center;font-family:var(--f-script);font-size:22px;color:var(--
   .tb-head{grid-template-columns:1fr}
   .savebar .st{display:none}
 }
+/* ───── MAPA: niebla, oscuridad y pines ───── */
+:root{--map-fog:#4a4658}
+.skin-dk{--map-fog:#2c3044}
+.map-url{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.map-url .grow{flex:1;min-width:220px}
+.map-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 8px}
+.map-fill{margin-top:0}
+.map-hint{font-size:12.5px;color:var(--muted);margin:0 0 10px;min-height:1.3em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+@media (max-width:860px){.map-wrap{grid-template-columns:1fr}}
+.map-stage{position:relative;overflow:hidden;border-radius:14px;line-height:0;background:rgba(0,0,0,.2);box-shadow:0 0 0 1px var(--line),0 14px 30px -18px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
+.skin-dk .map-stage{box-shadow:0 0 0 1px var(--sk-border),0 14px 30px -18px rgba(0,0,0,.7)}
+.map-img{display:block;width:100%;height:auto;pointer-events:none}
+.map-fog{position:absolute;pointer-events:none}
+.map-pins{position:absolute;inset:0;pointer-events:none}
+.map-pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;line-height:1.1;z-index:1}
+.map-dot{width:clamp(22px,3vw,32px);height:clamp(22px,3vw,32px);border-radius:50%;background:var(--pc) center/cover no-repeat;border:2px solid #fff;
+  box-shadow:0 0 0 2px var(--pc),0 4px 10px rgba(0,0,0,.55);display:grid;place-items:center;font:700 13px/1 var(--f-body);color:var(--pf,#fff)}
+.map-lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;font:600 11px/1.25 var(--f-body);color:#fff;
+  background:rgba(10,10,22,.74);padding:2px 8px;border-radius:999px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.map-pin.is-under{opacity:.5}
+.map-pin.is-secret .map-dot{border-style:dashed}
+.map-pin.is-secret .map-lbl::before{content:"☾ "}
+.map-pin.is-me .map-dot{box-shadow:0 0 0 2px var(--pc),0 0 0 6px rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.55)}
+@media (prefers-reduced-motion:no-preference){.map-pin.is-me .map-dot{animation:mapPulse 2.6s ease-in-out infinite}}
+@keyframes mapPulse{50%{box-shadow:0 0 0 2px var(--pc),0 0 0 11px rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.55)}}
+.map-stage.is-edit .map-pin{cursor:grab;touch-action:none}
+.map-stage.is-edit .map-pin.drag{cursor:grabbing;z-index:3}
+.map-stage.tool-fog,.map-stage.tool-dark,.map-stage.tool-clear{cursor:crosshair;touch-action:none}
+.map-stage.tool-fog .map-pin,.map-stage.tool-dark .map-pin,.map-stage.tool-clear .map-pin{pointer-events:none}
+.map-stage.placing{cursor:copy;touch-action:none;box-shadow:0 0 0 2px var(--oro),0 14px 30px -18px rgba(0,0,0,.55)}
+.map-stage.placing .map-pin{pointer-events:none}
+.map-err{line-height:1.5;padding:34px 18px;text-align:center;font-size:13px}
+.map-stage.is-err{background:transparent}
+.map-stage.is-err .map-img,.map-stage.is-err .map-fog{display:none}
+.map-empty{padding:40px 16px;text-align:center;line-height:1.6;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);margin-top:12px}
+.skin-dk .map-empty{border-color:var(--sk-border2);color:var(--sk-sub)}
+.map-list h4{margin:0 0 4px;font-family:var(--f-title);font-size:12px;letter-spacing:.14em}
+.map-list h4+.muted{margin-bottom:6px}
+.map-list .map-sub{margin-top:16px}
+.map-row{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.skin-dk .map-row{border-color:var(--sk-border2)}
+.map-row-h{display:flex;align-items:center;gap:8px}
+.map-row-h .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.map-row-h input.grow{font-weight:400}
+.map-sw{width:14px;height:14px;border-radius:50%;background:var(--pc);flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.map-pal{display:flex;gap:6px;flex-wrap:wrap}
+.map-pal button{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--pc);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.map-pal button.on{box-shadow:0 0 0 2px var(--perla),0 0 0 4px var(--pc)}
+.skin-dk .map-pal button.on{box-shadow:0 0 0 2px var(--sk-panel),0 0 0 4px var(--pc)}
+.map-row .chk{font-size:12px;display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -1151,7 +1202,7 @@ function habOptions(ch,sel,long){
     +`<optgroup label="Combate">${CBS.map(([k,nm])=>`<option value="${k}" ${k===sel?'selected':''}>${nm} (${cbVal(ch,k)})</option>`).join('')}</optgroup>`;
 }
 const DEF_EV={vb:0,bt:'comp',md:'top3',ok:0,base:20,p1:50,p2:30,p3:20,np:20};
-function newTab(i){ const c=newChar(); c.t=Array(20).fill(''); return { id:uid(), n:'Tablilla '+i, nt:20, m:{n:'',t:Array(20).fill(''),f:Array(20).fill(0)}, r:{...DEF_RULES}, ev:0, e:{...DEF_EV}, lg:[], ch:[c] }; }
+function newTab(i){ const c=newChar(); c.t=Array(20).fill(''); return { id:uid(), n:'Tablilla '+i, nt:20, m:{n:'',t:Array(20).fill(''),f:Array(20).fill(0)}, r:{...DEF_RULES}, ev:0, e:{...DEF_EV}, lg:[], mp:{u:'',r:0,g:'',p:[]}, ch:[c] }; }
 function newParty(){ return { v:1, title:'', sv:0, at:0, tb:[newTab(1)] }; }
 
 /* normaliza datos (rellena faltantes tras decodificar) */
@@ -1160,7 +1211,7 @@ function normParty(p){
   if(!Array.isArray(p.tb)||!p.tb.length) p.tb=[newTab(1)];
   p.tb=p.tb.map((t,i)=>{
     const b=Object.assign(newTab(i+1),t); b.ch=[];
-    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{});
+    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp);
     b.nt=Math.max(1,Math.min(60,parseInt(b.nt)||20));
     b.m=Object.assign({n:'',t:[]},t.m||{});
     b.m.t=fromT(b.m.t,b.nt); b.m.f=fromF(b.m.f,b.nt);
@@ -1169,6 +1220,7 @@ function normParty(p){
       ['pp','pr','pd','h','pa'].forEach(k=>{ if(!Array.isArray(x[k])) x[k]=[0,0]; });
       ['v','tr','inv'].forEach(k=>{ if(!Array.isArray(x[k])) x[k]=[]; });
       ['at','hb','hx','atd','cb','pt','pok'].forEach(k=>{ if(!x[k]||typeof x[k]!=='object'||Array.isArray(x[k])) x[k]={}; });
+      if(Array.isArray(x.mk)&&x.mk.length>=2) x.mk=[mclamp(x.mk[0]),mclamp(x.mk[1]),+x.mk[2]||0,x.mk[3]?1:0]; else delete x.mk;
       x.t=fromT(x.t,b.nt); if(!x.id) x.id=uid(); return x;
     });
     return b;
@@ -1241,7 +1293,7 @@ function compact(p){
     return o;
   };
   const c=JSON.parse(JSON.stringify(p));
-  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); }); });
+  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
   return strip(c);
 }
 const b64u={
@@ -1888,7 +1940,7 @@ document.addEventListener('toggle',e=>{ if(e.target.id==='themePanel') S.themeOp
 function sealOf(code){ let h=2166136261; for(let i=0;i<code.length;i++){h^=code.charCodeAt(i);h=Math.imul(h,16777619);} return (h>>>0).toString(36).toUpperCase().slice(0,5).padStart(5,'0'); }
 
 /* ════════════════ ESTADO ════════════════ */
-let S={ dice:{}, logView:{}, cr:{}, pw:null, mode:'home', party:null, view:null, tab:0, vtab:0, filter:'', lastCode:'' };
+let S={ dice:{}, logView:{}, cr:{}, map:{tool:'move',br:1,pv:0,place:''}, pw:null, mode:'home', party:null, view:null, tab:0, vtab:0, filter:'', lastCode:'' };
 const ls={ get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
 function draftSave(){ if(S.party) ls.set(LS_DRAFT,{party:S.party,lastCode:S.lastCode}); } // borrador completo (con ids) para no perder nada al recargar
 /* recuerda qué secciones (Ventajas/Trasfondos/Inventario/Notas) dejaste abiertas o cerradas */
@@ -2149,6 +2201,153 @@ function tabsHTML(p,active,edit){
     ${edit?`<button class="btn sm" data-addtab="1">+ Tablilla</button>`:''}</div>`;
 }
 
+/* ════════════════ MAPA (niebla, oscuridad y pines) ════════════════
+   tb.mp = {u: link de la imagen, r: filas de la grilla, g: grilla ('0' visible, '1' oscuridad, '2' niebla; '' = todo visible), p: pines libres [{n,x,y,c,h}]}
+   ch.mk = [x, y, color, oculto] → pin del personaje. x/y van de 0 a 1000 (proporción del mapa). */
+const MAP_C=40;   // columnas de la grilla; las filas salen de la proporción de la imagen
+const MAP_PAL=[['#C0392B'],['#E67E22'],['#F1C40F','#3a2a00'],['#27AE60'],['#17A2A2'],['#2E86DE'],['#8E44AD'],['#E05297'],['#F4F1EA','#36291B'],['#3D4452']];
+const pcol=i=>MAP_PAL[(((+i||0)%MAP_PAL.length)+MAP_PAL.length)%MAP_PAL.length];
+const mclamp=v=>Math.max(0,Math.min(1000,Math.round(+v||0)));
+const cssUrl=u=>String(u).replace(/['"()\\\s]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
+function normMap(m){
+  m=m&&typeof m==='object'?m:{}; const r=Math.max(0,Math.min(120,parseInt(m.r)||0));
+  const g=typeof m.g==='string'&&/^[012]*$/.test(m.g)&&m.g.length===MAP_C*r?m.g:'';
+  return { u:imgurFix(m.u), r, g, p:(Array.isArray(m.p)?m.p:[]).filter(q=>q&&typeof q==='object').map(q=>({n:String(q.n||''),x:mclamp(q.x),y:mclamp(q.y),c:+q.c||0,h:q.h?1:0})) };
+}
+function mapGrid(tb){ const a=new Uint8Array(MAP_C*tb.mp.r), g=tb.mp.g; if(g.length===a.length) for(let i=0;i<a.length;i++) a[i]=g.charCodeAt(i)-48; return a; }
+function mapSetGrid(tb,a){ tb.mp.g=a.some(x=>x)?Array.from(a).join(''):''; }
+function mapCell(tb,x,y){ const R=tb.mp.r; if(!R||!tb.mp.g) return 0;
+  const c=Math.min(MAP_C-1,Math.floor(x/1000*MAP_C)), r=Math.min(R-1,Math.floor(y/1000*R)); return +tb.mp.g[r*MAP_C+c]||0; }
+function mapPins(tb){
+  return [...tb.ch.map((c,ci)=>c.mk?{k:'c'+ci,ci,n:c.n||'Sin nombre',x:c.mk[0],y:c.mk[1],c:c.mk[2],h:c.mk[3],img:imgurFix(c.img)}:null).filter(Boolean),
+    ...tb.mp.p.map((q,i)=>({k:'p'+i,n:q.n||'Pin',x:q.x,y:q.y,c:q.c,h:q.h}))];
+}
+function pinGet(tb,k){ const i=+k.slice(1); if(k[0]==='c'){ const m=tb.ch[i]&&tb.ch[i].mk; return m?{x:m[0],y:m[1],c:m[2],h:m[3]}:null; } return tb.mp.p[i]||null; }
+function pinSet(tb,k,o){ const i=+k.slice(1);
+  if(k[0]==='c'){ const ch=tb.ch[i]; if(!ch) return; const m=ch.mk||[500,500,i%MAP_PAL.length,0];
+    if(o.x!=null) m[0]=mclamp(o.x); if(o.y!=null) m[1]=mclamp(o.y); if(o.c!=null) m[2]=o.c; if(o.h!=null) m[3]=o.h?1:0; ch.mk=m; return; }
+  const q=tb.mp.p[i]; if(!q) return; if(o.x!=null) q.x=mclamp(o.x); if(o.y!=null) q.y=mclamp(o.y); if(o.c!=null) q.c=o.c; if(o.h!=null) q.h=o.h?1:0;
+}
+function pinHTML(q,tb,edit,me){
+  const [bg,fg]=pcol(q.c), ini=([...String(q.n).trim()][0]||'✦').toUpperCase();
+  return `<div class="map-pin${edit&&mapCell(tb,q.x,q.y)>0?' is-under':''}${q.h?' is-secret':''}${me?' is-me':''}" data-pin="${q.k}" style="left:${q.x/10}%;top:${q.y/10}%;--pc:${bg};--pf:${fg||'#fff'}" title="${esc(q.n)}">`+
+    `<span class="map-dot"${q.img?` style="background-image:url('${cssUrl(q.img)}')"`:''}>${q.img?'':esc(ini)}</span><span class="map-lbl">${esc(q.n)}</span></div>`;
+}
+/* el mapa en sí: imagen + capa de niebla (canvas) + pines. view = vista del jugador */
+function mapStage(tb,ti,view){
+  const pv=view||!!S.map.pv, edit=!pv, me=view&&S.filter;
+  let pins=mapPins(tb); if(pv) pins=pins.filter(q=>!q.h&&mapCell(tb,q.x,q.y)===0);   // el jugador no ve pines ocultos ni los que están bajo niebla u oscuridad
+  return `<div class="map-stage${edit?` is-edit tool-${S.map.tool}${S.map.place?' placing':''}`:''}${pv?' is-pv':''}" data-ti="${ti}"${view?' data-v="1"':''}>
+      <img class="map-img" src="${esc(tb.mp.u)}" alt="Mapa" draggable="false" referrerpolicy="no-referrer">
+      <canvas class="map-fog" aria-hidden="true"></canvas>
+      <div class="map-pins">${pins.map(q=>pinHTML(q,tb,edit,me&&q.ci!=null&&tb.ch[q.ci].id===me)).join('')}</div>
+      <div class="map-err" hidden>No se pudo cargar la imagen del mapa.<br>Revisá que el link vaya directo a la imagen (termina en .png, .jpg, .webp…).</div>
+    </div>`;
+}
+/* pestaña Mapa del panel de master */
+function mapSection(tb,ti){
+  const m=tb.mp, tool=S.map.tool, pv=!!S.map.pv;
+  const pal=(k,c)=>`<div class="map-pal">${MAP_PAL.map(([bg],i)=>`<button data-mpcol="${k}" data-c="${i}" class="${i===+c?'on':''}" style="--pc:${bg}" title="Color" aria-label="Color ${i+1}"></button>`).join('')}</div>`;
+  const hid=(k,h)=>`<label class="chk"><input type="checkbox" data-mphid="${k}" ${h?'checked':''}> Solo lo ve el master</label>`;
+  const chars=tb.ch.map((c,ci)=>{ const k='c'+ci, mk=c.mk;
+    return `<div class="map-row"><div class="map-row-h"><span class="map-sw" style="--pc:${pcol(mk?mk[2]:ci%MAP_PAL.length)[0]}"></span><span class="grow">${esc(c.n||'Sin nombre')}</span>
+      ${mk?`<button class="btn sm ghost" data-mpdel="${k}" title="Sacar del mapa">Quitar</button>`:`<button class="btn sm" data-mpplace="${k}">📍 Ubicar</button>`}</div>
+      ${mk?pal(k,mk[2])+hid(k,mk[3]):''}</div>`; }).join('');
+  const libres=m.p.map((q,i)=>`<div class="map-row"><div class="map-row-h"><span class="map-sw" style="--pc:${pcol(q.c)[0]}"></span>
+      <input class="in grow" data-mpname="${i}" data-ti="${ti}" value="${esc(q.n)}" placeholder="Ej: Puerta norte, Basilisco">
+      <button class="btn sm ghost" data-mpdel="p${i}" title="Borrar este pin" aria-label="Borrar este pin">✕</button></div>${pal('p'+i,q.c)}${hid('p'+i,q.h)}</div>`).join('');
+  const placing=S.map.place&&(S.map.place[0]==='c'?(tb.ch[+S.map.place.slice(1)]||{}).n:'')||'el personaje';
+  const hint=S.map.place?`📍 Tocá el mapa donde está <b>${esc(placing)}</b>. <button class="btn sm ghost" data-mpcancel="1">Cancelar</button>`
+    :pv?'👁 Así lo ven los jugadores: la niebla tapa todo y no aparecen los pines ocultos ni los que están en la oscuridad.'
+    :{move:'Arrastrá los pines para moverlos. Para ponerle un pin a un personaje, tocá “Ubicar” en la lista.',
+      fog:'Pintá sobre el mapa para taparlo con niebla: los jugadores no ven nada debajo.',
+      dark:'Pintá las zonas sin luz: los jugadores ven el mapa oscuro, pero no los pines que estén ahí.',
+      clear:'Pintá para revelar: saca la niebla y la oscuridad.'}[tool];
+  return `<section class="panel map-panel">
+    <h3 class="sec-title">✧ MAPA ✧</h3>
+    <div class="map-url"><div class="grow"><label class="f">Link de la imagen del mapa</label>
+      <input class="in" data-mapurl="${ti}" value="${esc(m.u)}" placeholder="https://i.imgur.com/....png"></div></div>
+    ${m.u?`<div class="map-tools">
+        <div class="seg">${[['move','✋ Mover pines'],['fog','☁ Niebla'],['dark','☾ Oscuridad'],['clear','✧ Revelar']].map(([k,l])=>`<button data-mtool="${k}" class="${tool===k&&!pv?'on':''}">${l}</button>`).join('')}</div>
+        ${tool!=='move'&&!pv?`<div class="seg" title="Tamaño del pincel">${[[0,'Fino'],[1,'Medio'],[2,'Grueso']].map(([k,l])=>`<button data-mbr="${k}" class="${S.map.br===k?'on':''}">${l}</button>`).join('')}</div>`:''}
+        <button class="btn sm ${pv?'dark':''}" data-mpv="1">${pv?'✎ Volver a editar':'👁 Ver como jugador'}</button>
+      </div>
+      ${pv?'':`<div class="map-tools map-fill"><span class="muted">Todo el mapa:</span><button class="btn sm ghost" data-mfill="2">☁ Tapar con niebla</button><button class="btn sm ghost" data-mfill="1">☾ Oscurecer</button><button class="btn sm ghost" data-mfill="0">✧ Revelar</button></div>`}
+      <div class="map-hint">${hint}</div>
+      <div class="map-wrap">${mapStage(tb,ti,false)}
+        <aside class="map-list">
+          <h4>Personajes</h4>${chars||'<div class="muted">Esta tablilla todavía no tiene personajes.</div>'}
+          <h4 class="map-sub">Otros pines</h4><div class="muted">PNJ, enemigos o lugares.</div>${libres}
+          <div class="row" style="margin-top:8px"><button class="btn sm" data-mpadd="${ti}">+ Añadir pin</button></div>
+        </aside></div>
+      <div class="tip">El mapa se guarda con el turno. Si cambiás la imagen, la niebla se reinicia (los pines quedan). Ojo: la niebla tapa el mapa en la vista de los jugadores, pero el link de la imagen viaja dentro del código, así que no es un secreto a prueba de curiosos.</div>`
+    :`<div class="map-empty">Pegá arriba el link de una imagen (Imgur, Foroactivo…) y el mapa aparece acá.<br>Después podés taparlo con niebla, oscurecer zonas y ubicar a los personajes.</div>`}
+  </section>`;
+}
+/* dibuja la niebla y la oscuridad; el canvas sobresale del mapa para que el difuminado no deje ver los bordes */
+function mapDraw(stage){
+  const P=stage.dataset.v?S.view:S.party, tb=P&&P.tb[+stage.dataset.ti], cv=stage.querySelector('.map-fog'); if(!tb||!cv) return;
+  const W=stage.clientWidth, H=stage.clientHeight, R=tb.mp.r; if(!W||!H) return;
+  const cw=W/MAP_C, rh=R?H/R:0, pad=Math.ceil(cw*1.5), dpr=Math.min(2,window.devicePixelRatio||1), CW=W+2*pad, CH=H+2*pad;
+  Object.assign(cv.style,{left:-pad+'px',top:-pad+'px',width:CW+'px',height:CH+'px',filter:`blur(${Math.max(2,cw*.45).toFixed(1)}px)`});
+  cv.width=Math.round(CW*dpr); cv.height=Math.round(CH*dpr);
+  const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,CW,CH);
+  if(!R||!tb.mp.g) return;
+  const pv=stage.classList.contains('is-pv'), fog=getComputedStyle(stage).getPropertyValue('--map-fog').trim()||'#4a4658';
+  [[1,'#05060f',pv?.74:.42],[2,fog,pv?1:.62]].forEach(([s,color,alpha])=>{
+    x.fillStyle=color; x.globalAlpha=alpha; x.beginPath();
+    for(let r=0;r<R;r++) for(let c=0;c<MAP_C;c++){ if(+tb.mp.g[r*MAP_C+c]!==s) continue;
+      const x0=c?pad+c*cw:0, x1=c===MAP_C-1?CW:pad+(c+1)*cw, y0=r?pad+r*rh:0, y1=r===R-1?CH:pad+(r+1)*rh;
+      x.rect(x0-.5,y0-.5,x1-x0+1,y1-y0+1); }
+    x.fill(); });
+  x.globalAlpha=1;
+}
+function mapPinStates(stage,tb){ stage.querySelectorAll('.map-pin').forEach(el=>{ const q=pinGet(tb,el.dataset.pin); if(q) el.classList.toggle('is-under',mapCell(tb,q.x,q.y)>0); }); }
+const mapRO=('ResizeObserver' in window)?new ResizeObserver(es=>es.forEach(x=>mapDraw(x.target))):null;
+function mapMount(){
+  if(mapRO) mapRO.disconnect();
+  document.querySelectorAll('.map-stage').forEach(st=>{
+    const img=st.querySelector('.map-img');
+    const ok=()=>{ const P=st.dataset.v?S.view:S.party, tb=P&&P.tb[+st.dataset.ti];
+      if(tb&&!tb.mp.r&&img.naturalWidth){ tb.mp.r=Math.max(4,Math.min(120,Math.round(MAP_C*img.naturalHeight/img.naturalWidth))); if(!st.dataset.v) draftSave(); }
+      mapDraw(st); };
+    img.addEventListener('error',()=>{ st.classList.add('is-err'); st.querySelector('.map-err').hidden=false; });
+    if(img.complete&&img.naturalWidth) ok(); else img.addEventListener('load',ok);
+    if(mapRO) mapRO.observe(st);
+  });
+}
+/* pintar y arrastrar */
+let mapAct=null;
+function mapPt(stage,e){ const r=stage.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*1000, y:(e.clientY-r.top)/r.height*1000}; }
+function mapPaint(a,pt){
+  const R=a.tb.mp.r, br=S.map.br, c0=Math.floor(pt.x/1000*MAP_C), r0=Math.floor(pt.y/1000*R), last=a.last||[c0,r0];
+  const steps=Math.max(Math.abs(c0-last[0]),Math.abs(r0-last[1]),1);
+  for(let s=1;s<=steps;s++){ const cc=Math.round(last[0]+(c0-last[0])*s/steps), rr=Math.round(last[1]+(r0-last[1])*s/steps);
+    for(let dr=-br;dr<=br;dr++) for(let dc=-br;dc<=br;dc++){ if(dc*dc+dr*dr>br*br+br) continue;
+      const cx=cc+dc, ry=rr+dr; if(cx<0||ry<0||cx>=MAP_C||ry>=R) continue; a.grid[ry*MAP_C+cx]=a.val; } }
+  a.last=[c0,r0]; mapSetGrid(a.tb,a.grid); mapDraw(a.stage);
+}
+document.addEventListener('pointerdown',e=>{
+  const stage=e.target.closest('.map-stage.is-edit'); if(!stage||S.mode!=='master'||e.button>0) return;
+  const tb=S.party.tb[+stage.dataset.ti], pt=mapPt(stage,e);
+  if(S.map.place){ e.preventDefault(); const k=S.map.place; pinSet(tb,k,{x:pt.x,y:pt.y}); S.map.place=''; markDirty(); render();
+    const q=mapPins(tb).find(x=>x.k===k); if(q) toast('📍 '+q.n+' en el mapa'); return; }
+  if(S.map.tool==='move'){ const pin=e.target.closest('.map-pin'); if(!pin) return;
+    e.preventDefault(); stage.setPointerCapture(e.pointerId); pin.classList.add('drag');
+    mapAct={kind:'drag',stage,tb,pin,k:pin.dataset.pin,x0:e.clientX,y0:e.clientY}; return; }
+  if(!tb.mp.r){ toast('Esperá a que cargue la imagen'); return; }
+  e.preventDefault(); stage.setPointerCapture(e.pointerId);
+  mapAct={kind:'paint',stage,tb,grid:mapGrid(tb),val:{fog:2,dark:1,clear:0}[S.map.tool]};
+  mapPaint(mapAct,pt);
+});
+document.addEventListener('pointermove',e=>{ const a=mapAct; if(!a) return; const pt=mapPt(a.stage,e);
+  if(a.kind==='drag'){ if(Math.hypot(e.clientX-a.x0,e.clientY-a.y0)>3) a.moved=1; a.pt=pt; a.pin.style.left=mclamp(pt.x)/10+'%'; a.pin.style.top=mclamp(pt.y)/10+'%'; return; }
+  mapPaint(a,pt); });
+function mapEnd(){ const a=mapAct; if(!a) return; mapAct=null;
+  if(a.kind==='drag'){ a.pin.classList.remove('drag'); if(!a.moved||!a.pt) return; pinSet(a.tb,a.k,{x:a.pt.x,y:a.pt.y}); }
+  markDirty(); mapPinStates(a.stage,a.tb); }
+document.addEventListener('pointerup',mapEnd); document.addEventListener('pointercancel',mapEnd);
+
 /* ════════════════ VISTAS ════════════════ */
 function nav(){
   // solo un enlace discreto para volver; en el inicio no se muestra nada
@@ -2169,7 +2368,7 @@ function render(){
   if(S.mode==='home'){ heroMeta(null); app.innerHTML=homeView(); }
   else if(S.mode==='view'){ heroMeta(S.view); app.innerHTML=viewView(); }
   else { if(!S.party) S.party=newParty(); heroMeta(S.party); app.innerHTML=masterView(); }
-  skinClean(); window.scrollTo(0,y);
+  skinClean(); mapMount(); window.scrollTo(0,y);
 }
 const LS_SEEN='avk_tracker_seen';
 function rememberSeen(code,p){ const l=ls.get(LS_SEEN,[]).filter(x=>x.code!==code); l.unshift({code,title:p.title||'Partida sin título',sv:p.sv||0,at:p.at||Date.now(),seen:Date.now()}); ls.set(LS_SEEN,l.slice(0,15)); }
@@ -2238,7 +2437,7 @@ function viewView(){
       <button class="btn sm" data-copy-link="1">🔗 Copiar link</button>
       <button class="btn sm ghost" data-clear-view="1">Otro código</button>
     </div>
-    ${tabsHTML(p,t,false)}${tablilla(tb,t,false,S.filter)}`;
+    ${tabsHTML(p,t,false)}${tb.mp&&tb.mp.u?`<section class="panel map-view" style="margin-bottom:16px"><h3 class="sec-title">✧ MAPA ✧</h3>${mapStage(tb,t,true)}</section>`:''}${tablilla(tb,t,false,S.filter)}`;
 }
 function masterView(){
   const p=S.party, t=Math.min(S.tab,p.tb.length-1);
@@ -2254,12 +2453,13 @@ function masterView(){
     </div>
     ${themePanel(p)}
     <div class="mtabs">
-      <button class="mtab ${S.mtab!=='dice'&&S.mtab!=='guia'?'act':''}" data-mtab="tb">📜 Tablillas</button>
+      <button class="mtab ${S.mtab!=='dice'&&S.mtab!=='guia'&&S.mtab!=='mapa'?'act':''}" data-mtab="tb">📜 Tablillas</button>
+      <button class="mtab ${S.mtab==='mapa'?'act':''}" data-mtab="mapa">🗺️ Mapa</button>
       <button class="mtab ${S.mtab==='dice'?'act':''}" data-mtab="dice">🎲 El Dado</button>
       <button class="mtab ${S.mtab==='guia'?'act':''}" data-mtab="guia">📖 Guía de tiradas</button>
     </div>
-    ${S.mtab==='guia'?guiaSection():S.mtab==='dice'
-      ? `${p.tb.length>1?`<div class="tabs">${p.tb.map((x,i)=>`<button class="tab ${i===t?'act':''}" data-tab="${i}"><span class="dot">✦</span>${esc(x.n||'Tablilla '+(i+1))}</button>`).join('')}</div>`:''}${diceSection(p.tb[t],t)}`
+    ${S.mtab==='guia'?guiaSection():S.mtab==='dice'||S.mtab==='mapa'
+      ? `${p.tb.length>1?`<div class="tabs">${p.tb.map((x,i)=>`<button class="tab ${i===t?'act':''}" data-tab="${i}"><span class="dot">✦</span>${esc(x.n||'Tablilla '+(i+1))}</button>`).join('')}</div>`:''}${S.mtab==='mapa'?mapSection(p.tb[t],t):diceSection(p.tb[t],t)}`
       : `${tabsHTML(p,t,true)}${tablilla(p.tb[t],t,true,'')}`}
     <div class="savebar"><span class="st" id="saveSt">${dirty?'Cambios sin guardar ✎':(p.sv?'Guardado n.º '+p.sv:'Sin guardar aún')}</span>
       <button class="btn prime" data-save="1">✦ Guardar turno</button></div>`;
@@ -2395,6 +2595,10 @@ document.addEventListener('input',e=>{
     if(['c','h','tp','th','tf','pd','df','ap'].includes(k)||el.tagName==='SELECT') refreshDice(ti);
     else { const pv=document.querySelector(`#dice-${ti} .dice-prev`); if(pv){ const keep=document.activeElement; refreshDice(ti); const again=document.querySelector(`#dice-${ti} [data-dk="${k}"]`); if(again&&keep===el){ again.focus(); try{again.setSelectionRange(again.value.length,again.value.length)}catch(_){} } } }
     return; }
+  if(el.dataset.mpname!==undefined&&S.mode==='master'){ const tb=S.party.tb[+el.dataset.ti], i=+el.dataset.mpname, q=tb.mp.p[i]; if(!q) return; q.n=el.value;
+    const pin=document.querySelector(`.map-stage .map-pin[data-pin="p${i}"]`);
+    if(pin){ const nm=q.n||'Pin'; pin.title=nm; pin.querySelector('.map-lbl').textContent=nm; pin.querySelector('.map-dot').textContent=([...nm.trim()][0]||'✦').toUpperCase(); }
+    markDirty(); return; }
   if(S.mode!=='master'||!el.dataset.k) return;
   let v=el.value; if(el.type==='checkbox') v=el.checked?1:0; else if(el.dataset.num) v=v.trim()===''?'':(isNaN(+v)?v:+v);
   setPath(S.party,el.dataset.k,v);
@@ -2413,6 +2617,10 @@ document.addEventListener('change',e=>{
   const el=e.target;
   if((el.dataset.fzh||el.dataset.fzcur!==undefined)&&S.mode==='master'){ render(); return; }
   if(el.id==='vfilter'){ S.filter=el.value; render(); return; }
+  if(el.dataset.mapurl!==undefined&&S.mode==='master'){ const tb=S.party.tb[+el.dataset.mapurl], raw=el.value.trim(), u=imgurFix(raw);
+    if(raw&&!u){ toast('Usá un link que empiece con https://'); return; }
+    if(u!==tb.mp.u){ tb.mp.u=u; tb.mp.r=0; tb.mp.g=''; S.map.place=''; markDirty(); render(); } return; }
+  if(el.dataset.mphid&&S.mode==='master'){ const tb=S.party.tb[Math.min(S.tab,S.party.tb.length-1)]; pinSet(tb,el.dataset.mphid,{h:el.checked}); markDirty(); render(); return; }
   if(el.dataset.nt!==undefined){ const tb=S.party.tb[el.dataset.nt]; tb.nt=Math.max(1,Math.min(60,parseInt(el.value)||20));
     tb.m.t=fromT(tb.m.t,tb.nt); tb.m.f=fromF(tb.m.f,tb.nt); tb.ch.forEach(c=>c.t=fromT(c.t,tb.nt)); markDirty(); render(); }
   if(S.mode==='master'&&el.dataset.k&&/^tb\.\d+\.n$|\.img$/.test(el.dataset.k)) render(); // imagen / nombre de pestaña
@@ -2433,7 +2641,7 @@ document.addEventListener('click',async e=>{
   if(d.gomasterLoad){ S.mode='master'; render(); loadModal(); return; }
   if(d.fresh&&S.party&&(S.party.title||S.party.tb.some(t=>t.ch.some(c=>c.n)))){ if(!confirmInline(b,'Se reemplaza tu borrador: tocá otra vez')) return; S.pw=null; S.dice={}; S.party=newParty(); S.tab=0; dirty=false; draftSave(); }
   if(d.mode){ S.mode=d.mode; if(d.mode==='view'&&!S.view) S.filter=''; render(); window.scrollTo(0,0); return; }
-  if(d.tab!==undefined){ if(S.mode==='view'){S.vtab=+d.tab;S.filter='';} else S.tab=+d.tab; render(); return; }
+  if(d.tab!==undefined){ S.map.place=''; if(S.mode==='view'){S.vtab=+d.tab;S.filter='';} else S.tab=+d.tab; render(); return; }
   if(d.loadView){ const code=document.getElementById(d.loadView).value; b.disabled=true; try{ const r=await loadAny(code); S.view=r.party; S.lastViewCode=r.code; S.vtab=0; S.filter=''; S.mode='view'; rememberSeen(r.code,r.party); history.replaceState(null,'',linkFor(r.code)); render(); }catch(err){ b.disabled=false; toast(err.message==='Ese código no existe'?'Ese código no existe ✧ revisalo':/ficha/.test(err.message)?err.message:'Código no válido ✧ revisá que esté completo'); } return; }
   if(d.clearView){ S.view=null; S.lastViewCode=''; history.replaceState(null,'',baseURL()); render(); return; }
   if(d.copyLink){ copy(linkFor(S.lastViewCode)); return; }
@@ -2467,12 +2675,27 @@ document.addEventListener('click',async e=>{
       if(!list.length) throw new Error('No encontré fichas con datos en ese texto');
       const tb=p.tb[+d.doimport], ci=d.ci===''?undefined:+d.ci;
       if(ci===undefined){ list.forEach(f=>{ const c=fichaToChar(f); c.id=uid(); c.t=fromT([],tb.nt); tb.ch.push(c); }); }
-      else { const f=list[0], old=tb.ch[ci]; const c=fichaToChar(f,old); c.img=old.img; c.p=old.p; c.t=old.t; tb.ch[ci]=c; }
+      else { const f=list[0], old=tb.ch[ci]; const c=fichaToChar(f,old); c.img=old.img; c.p=old.p; c.t=old.t; if(old.mk) c.mk=old.mk; tb.ch[ci]=c; }
       markDirty(); closeModal(); render();
       toast(list.length>1?`✦ ${list.length} fichas cargadas`:'✦ Ficha de '+(list[0].personaje||'personaje')+' cargada');
     }catch(err){ b.disabled=false; toast(err.message||'Código de ficha no válido'); }
     return; }
-  if(d.mtab){ S.mtab=d.mtab; render(); window.scrollTo(0,0); return; }
+  if(d.mtab){ S.mtab=d.mtab; S.map.place=''; S.map.pv=0; render(); window.scrollTo(0,0); return; }
+  if(d.mtool||d.mbr!==undefined||d.mpv||d.mfill!==undefined||d.mpplace||d.mpcancel||d.mpdel||d.mpcol||d.mpadd!==undefined){
+    const tb=p.tb[Math.min(S.tab,p.tb.length-1)];
+    if(d.mtool){ S.map.tool=d.mtool; S.map.pv=0; S.map.place=''; }
+    else if(d.mbr!==undefined) S.map.br=+d.mbr;
+    else if(d.mpv){ S.map.pv=S.map.pv?0:1; S.map.place=''; }
+    else if(d.mfill!==undefined){ if(!tb.mp.r){ toast('Esperá a que cargue la imagen'); return; }
+      if(+d.mfill&&!confirmInline(b,'¿Todo? Tocá otra vez')) return;
+      tb.mp.g=+d.mfill?d.mfill.repeat(MAP_C*tb.mp.r):''; markDirty(); }
+    else if(d.mpplace){ S.map.place=d.mpplace; S.map.pv=0; }
+    else if(d.mpcancel) S.map.place='';
+    else if(d.mpdel){ const i=+d.mpdel.slice(1); if(d.mpdel[0]==='c'){ if(tb.ch[i]) delete tb.ch[i].mk; } else tb.mp.p.splice(i,1); markDirty(); }
+    else if(d.mpcol){ pinSet(tb,d.mpcol,{c:+d.c}); markDirty(); }
+    else if(d.mpadd!==undefined){ tb.mp.p.push({n:'',x:500,y:500,c:(tb.mp.p.length+5)%MAP_PAL.length,h:0}); markDirty(); render();
+      document.querySelector(`[data-mpname="${tb.mp.p.length-1}"]`)?.focus(); return; }
+    render(); return; }
   if(d.guiaAll||d.guiaNone){ document.querySelectorAll('#guiaC details.g-sec').forEach(x=>x.open=!!d.guiaAll); return; }
   if(d.dk&&d.val!==undefined){ const ti=+d.ti, st=diceState(ti,p.tb[ti]); st[d.dk]=d.val; refreshDice(ti); return; }
   if(d.dmod!==undefined){ const ti=+d.ti, st=diceState(ti,p.tb[ti]); st.mod=+d.dmod===0?0:n(st.mod)+(+d.dmod); refreshDice(ti); return; }
@@ -2503,7 +2726,7 @@ document.addEventListener('click',async e=>{
   if(d.deltab!==undefined){ if(p.tb.length<2){toast('Tiene que quedar al menos una tablilla');return;} if(confirmInline(b,'¿Eliminar? Toca otra vez')){ p.tb.splice(+d.deltab,1); S.tab=0; markDirty(); render(); } return; }
   if(d.addch!==undefined){ const tb=p.tb[d.addch]; const c=newChar(); c.t=fromT([],tb.nt); tb.ch.push(c); markDirty(); render(); return; }
   if(d.delch){ if(confirmInline(b,'¿Eliminar? Toca otra vez')){ const [ti,ci]=d.delch.split('.').map(Number); p.tb[ti].ch.splice(ci,1); markDirty(); render(); } return; }
-  if(d.dup){ const [ti,ci]=d.dup.split('.').map(Number); const c=JSON.parse(JSON.stringify(p.tb[ti].ch[ci])); c.id=uid(); c.n=(c.n||'Personaje')+' (copia)'; p.tb[ti].ch.splice(ci+1,0,c); markDirty(); render(); return; }
+  if(d.dup){ const [ti,ci]=d.dup.split('.').map(Number); const c=JSON.parse(JSON.stringify(p.tb[ti].ch[ci])); c.id=uid(); delete c.mk; c.n=(c.n||'Personaje')+' (copia)'; p.tb[ti].ch.splice(ci+1,0,c); markDirty(); render(); return; }
   if(d.add){ const arr=getPath(p,d.p+'.'+d.add);
     arr.push(d.add==='inv'?{c:arr.length?arr[arr.length-1].c:'Básico',o:'',u:'',m:'',d:''}:d.add==='tr'?{n:'',c:'',l:'',u:'',m:'',d:''}:{n:'',l:'',u:'',m:'',d:''});
     const ch=getPath(p,d.p); S.folds[`m:${ch.id}:${d.add}`]=true; ls.set(LS_FOLDS,S.folds);
