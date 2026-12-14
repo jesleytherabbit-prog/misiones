@@ -1029,6 +1029,8 @@ footer{text-align:center;font-family:var(--f-script);font-size:22px;color:var(--
 .av-f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
 .av-f>div:first-child{width:90px}
 .av-f.av-bt>div:first-child{width:auto}
+.av-dc.rf-box{min-height:300px}
+.rf-t{width:100%;border-collapse:collapse;margin:8px 0}.rf-t th,.rf-t td{padding:6px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.rf-t .r{text-align:right}.rf-t .in{width:110px}.rf-t .muted{font-size:11px}
 .av-f .grow{flex:1;min-width:220px}
 .av-msg{width:100%;min-height:90px;resize:vertical}
 .av-chk{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px}
@@ -1227,7 +1229,7 @@ function normParty(p){
   if(!Array.isArray(p.tb)||!p.tb.length) p.tb=[newTab(1)];
   p.tb=p.tb.map((t,i)=>{
     const b=Object.assign(newTab(i+1),t); b.ch=[];
-    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp); b.av=(a=>({m:String(a.m||''),l:String(a.l||''),d:String(a.d||''),bt:String(a.bt||''),bk:String(a.bk||'')}))(t.av&&typeof t.av==='object'?t.av:{});
+    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp); b.lp=(a=>Object.fromEntries(['j','m','a','o','t1','tu'].map(k=>[k,String(a[k]??'')])))(t.lp&&typeof t.lp==='object'?t.lp:{}); b.av=(a=>({m:String(a.m||''),l:String(a.l||''),d:String(a.d||''),bt:String(a.bt||''),bk:String(a.bk||'')}))(t.av&&typeof t.av==='object'?t.av:{});
     b.nt=Math.max(1,Math.min(60,parseInt(b.nt)||20));
     b.m=Object.assign({n:'',t:[]},t.m||{});
     b.m.t=fromT(b.m.t,b.nt); b.m.f=fromF(b.m.f,b.nt);
@@ -1309,7 +1311,7 @@ function compact(p){
     return o;
   };
   const c=JSON.parse(JSON.stringify(p));
-  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.av){ ['m','l','d','bt','bk'].forEach(k=>{ if(!t.av[k]) delete t.av[k]; }); if(!Object.keys(t.av).length) delete t.av; } if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
+  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.lp){ ['j','m','a','o','t1','tu'].forEach(k=>{ if(t.lp[k]==='') delete t.lp[k]; }); if(!Object.keys(t.lp).length) delete t.lp; } if(t.av){ ['m','l','d','bt','bk'].forEach(k=>{ if(!t.av[k]) delete t.av[k]; }); if(!Object.keys(t.av).length) delete t.av; } if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
   return strip(c);
 }
 const b64u={
@@ -2478,6 +2480,114 @@ function avRefresh(){
   if(pr) pr.innerHTML=avHTML(P,tb,S.av.t); if(dc) dc.value=avDiscord(P,tb,S.av.t); if(nt) nt.innerHTML=avNotes(P,tb,S.av.t);
 }
 
+/* ── FORMULARIO DE RECOMPENSAS ──
+   Misión: el formulario oficial de "Normas de las Misiones y Formulario" (t58). Acontecimiento: el de Magic Chef.
+   tb.lp = {j, m, a, o, t1, tu}: Puntos Legendarios a mano (jugador / master; vacío = la cuenta de las normas) y links de la aventura,
+   la organización, el turno 1 y el último turno. Por personaje: ch.lgr (grageas por logros) y ch.pex (premio a la excelencia). */
+function rfTurnos(tb){ let u=0; const last=a=>{ for(let i=a.length-1;i>=0;i--) if(a[i]) return i+1; return 0; };
+  u=last(tb.m.t); tb.ch.forEach(c=>u=Math.max(u,last(c.t))); return u; }
+/* jugadores que cuentan: los ausentes con menos turnos del mínimo valen medio; se redondea hacia arriba */
+function rfJug(tb){ const um=minTurnos(tb.nt);
+  const crudo=tb.ch.reduce((a,c)=>{ const t=c.t.filter(x=>x==='R'||x==='N'||x==='L').length; return a+(c.est==='A'&&t<um?0.5:1); },0);
+  return {crudo,nj:Math.ceil(crudo),um}; }
+/* normas: master de misión según jugadores (2-4: 60, 5-7: 85, 8-10: 100… +15 cada 3) y velocidad 25/15 o 30/10 */
+const rfMasterPT=nj=>{ const tr=tramo(nj); return tr<=1?60:85+15*(tr-2); };
+const rfVel=nj=>nj>=16?{R:30,L:10}:{R:25,L:15};
+/* Puntos Legendarios: jugar 2 cada 15 turnos jugados; mastear acontecimiento 3, misión 5 (14 o menos turnos ya dan el primer escalón) */
+const rfPLc=(t,k)=>k*(Math.floor(t/15)+1);
+function rfPLj(tb,s){ const v=String(tb.lp?.j??'').trim(); return v===''?rfPLc(s.total,2):Math.max(0,parseInt(v)||0); }
+function rfPLm(tb){ const v=String(tb.lp?.m??'').trim(), t=masterTurns(tb).posts; return v===''?rfPLc(t,tb.ev?3:5):Math.max(0,parseInt(v)||0); }
+/* misión: premio a la excelencia según turnos y cuántos se pueden dar (uno cada 5 jugadores, redondeando) */
+const rfPremio=t=>t<=20?125:t<=40?250:t<=60?375:500;
+const rfMaxPremios=nj=>Math.max(1,Math.round(nj/5));
+/* logros: entre 40 y 60 % del total (30-70 % con más de 40 turnos, 20-80 % con más de 60) */
+function rfLogRango(tb,turnosG){ const t=rfTurnos(tb), [lo,hi]=t>60?[.2,.8]:t>40?[.3,.7]:[.4,.6];
+  return {lo,hi,min:Math.ceil(turnosG*lo/(1-lo)),max:Math.floor(turnosG*hi/(1-hi))}; }
+const rfPJs=tb=>tb.ch.map((c,i)=>({c,i})).filter(x=>x.c.n&&x.c.n.trim());
+const rfNum=x=>String(x??'').trim()===''?null:Math.max(0,parseInt(x)||0);
+function rfForm(tb){
+  const C=avClean, r=tb.r, mt=masterTurns(tb), lp=tb.lp||{}, nom=c=>C(c.n).trim(), pjs=rfPJs(tb), PLm=rfPLm(tb);
+  const det=(s,a,b,c)=>{ const p=[`${s.R} Rápidos (${s.R*a})`,`${s.N} Normales (${s.N*b})`,`${s.L} Lentos (${s.L*c})`];
+    if(s.J&&n(r.J)) p.push(`${s.J} Faltas justificadas (${s.J*n(r.J)})`); if(s.I&&n(r.I)) p.push(`${s.I} Faltas injustificadas (${s.I*n(r.I)})`); return p.join(' + '); };
+  const desc=mt.faltas*n(r.D);
+  let t='';
+  if(tb.ev){
+    const ev=evStats(tb), base=n(tb.e.base);
+    t+='[b]{Recompensas por Turnos»[/b]\n';
+    pjs.forEach(({c})=>{ const s=charStats(c,tb), v=c.mpj?0:ev.vel; t+=`• [b]${nom(c)}[/b]: Turnos (${s.total}) → ${det(s,base+v,base,Math.max(0,base-v))} = ${s.turnos} grageas\n`; });
+    const prem=pjs.filter(({c})=>ev.premio[c.id]);
+    t+=`\n[b]{Bote de Grageas»[/b] (${ev.botePorTurno} × ${ev.jugados} turnos = ${ev.bote})\n`;
+    t+=prem.length?prem.map(({c})=>`• [b]${nom(c)}[/b] = [i]${ev.premio[c.id]} grageas[/i]\n`).join(''):`• [i]${tb.e.bt==='coop'?'Sin reparto: no se lograron los objetivos':'Sin premiados todavía'}[/i]\n`;
+    t+='\n[b]{Recompensas Totales»[/b]\n';
+    pjs.forEach(({c})=>{ const s=charStats(c,tb); if(!s.total) return; t+=`• ${nom(c)} → Turnos (${s.turnos} grageas) + Bote (${s.premio} grageas) = ${s.grageas} grageas y ${rfPLj(tb,s)} Puntos Legendarios\n`; });
+    t+=`\n[b]{Recompensa Master»[/b]\n• ${ev.tirada} Turnos x ${ev.masterPorTurno} grageas${ev.extraSinPJ?` + ${ev.extraSinPJ} (sin PJ propio)`:''}${desc?` − ${desc} (faltas)`:''} = ${ev.masterG} grageas y ${PLm} Puntos Legendarios`;
+    return t;
+  }
+  const J=rfJug(tb), u=x=>String(x||'').trim()||'AQUI', pv=rfPremio(rfTurnos(tb));
+  t+=`{Enlace de la Aventura»[url=${u(lp.a)}]Aventura[/url]\n{Enlace de Organización»[url=${u(lp.o)}]Organización[/url]\n{Fecha del Turno 1»[url=${u(lp.t1)}]Turno 1[/url]\n{Fecha del último Turno»[url=${u(lp.tu)}]Último Turno[/url]\n`;
+  t+='{Recompensas por Turnos»\n';
+  t+=pjs.map(({c})=>{ const s=charStats(c,tb); return `• ${nom(c)}: Turnos (${s.total}) → ${det(s,n(r.R),n(r.N),n(r.L))} + Retrasos Master (${s.comp}) = ${s.grageas} grageas\n`; }).join('\n');
+  t+='\n{Logros»\n• Logro 1: Explicación (XXX grageas)\nPJ 1, PJ 2\n';
+  t+='{Recompensa por Logros»\n'+pjs.map(({c})=>{ const g=rfNum(c.lgr); return `• ${nom(c)}: ${g===null?'XXX':g} grageas\n`; }).join('\n');
+  t+='\n{Recompensas Especiales»\n• OBJETO 1: (categoría) Explicación\nPJ 1, PJ 2\n';
+  const pre=pjs.filter(({c})=>c.pex);
+  t+='\n{Premios Especiales»\n'+(pre.length?`• Premio a la excelencia: (nombre del premio) Explicación (${pv} grageas)\n${pre.map(({c})=>nom(c)).join(', ')}\n`:'• Sin premios a la excelencia\n');
+  t+='\n{Recompensas Totales»\n';
+  t+=pjs.map(({c})=>{ const s=charStats(c,tb); if(!s.total) return ''; const g=rfNum(c.lgr), p=c.pex?pv:0;
+    return `• ${nom(c)} → Turnos (${s.grageas} grageas) + Logros (${g===null?'XXX':g} grageas)${p?` + PremioE (${p} grageas)`:''} = ${g===null?'XXX':s.grageas+g+p} grageas y ${rfPLj(tb,s)} Puntos Legendarios\n`; }).filter(Boolean).join('\n');
+  const M=n(r.M), ms=masterStats(tb), nj=J.nj;
+  t+=`{Recompensa Master»\n\n• ${mt.posts} Turnos x ${nj} PJs (${M} grageas/turno)${desc?` - ${desc} (faltas)`:''} = ${ms.grageas} grageas y ${PLm} Puntos Legendarios`;
+  return t;
+}
+/* lo que no coincide con las normas o falta completar */
+function rfNotes(tb){ const out=[], pjs=rfPJs(tb);
+  if(tb.ch.length>pjs.length) out.push('Hay personajes sin nombre: no entran en el formulario.');
+  if(!rfTurnos(tb)) out.push('Todavía no hay turnos marcados en la tablilla.');
+  if(tb.ev){ const ev=evStats(tb); if(ev.aviso) out.push(ev.aviso);
+    if(tb.e.bt!=='coop'&&!ev.ganadores) out.push('Todavía no marcaste los puestos (1.º, 2.º, 3.º) en las tarjetas: el bote no se reparte.');
+  } else {
+    const J=rfJug(tb), M=rfMasterPT(J.nj), V=rfVel(J.nj), r=tb.r, fix=[];
+    if(n(r.M)!==M) fix.push(`el master cobra ${M} por turno con ${J.nj} jugador${J.nj===1?'':'es'} (en las reglas tenés ${n(r.M)})`);
+    if(n(r.N)!==20) fix.push(`el turno normal vale 20 (tenés ${n(r.N)})`);
+    if(n(r.R)!==V.R||n(r.L)!==V.L) fix.push(`con ${J.nj>=16?'16 jugadores o más':'15 jugadores o menos'} el rápido vale ${V.R} y el lento ${V.L} (tenés ${n(r.R)} y ${n(r.L)})`);
+    if(n(r.C)!==20) fix.push(`cada turno que falta el master les da 20 a los jugadores (tenés ${n(r.C)})`);
+    if(fix.length) out.push({h:`Según las normas, ${fix.join('; ')}. <button class="btn sm" data-rffix="1">Ajustar las reglas</button>`});
+    if(J.crudo!==J.nj) out.push(`Cuentan ${J.crudo} jugadores (ausentes con menos de ${J.um} turnos valen medio): se redondea a ${J.nj}.`);
+    const pre=pjs.filter(x=>x.c.pex).length, mx=rfMaxPremios(J.nj);
+    if(pre>mx) out.push(`Hay ${pre} premios a la excelencia y con ${J.nj} jugadores se pueden dar ${mx} como máximo (uno cada 5).`);
+    const fuera=pjs.filter(({c})=>{ const g=rfNum(c.lgr); if(g===null) return false; const R=rfLogRango(tb,charStats(c,tb).grageas); return g<R.min||g>R.max; });
+    if(fuera.length) out.push(`Logros fuera del rango de las normas en ${fuera.map(x=>x.c.n.trim()).join(', ')}: si se alejan del 50 %, justificalo ante el Inspector.`);
+    if(pjs.some(x=>rfNum(x.c.lgr)===null)) out.push('Completá los logros de cada personaje para que se calculen los totales (si no, quedan como XXX).');
+  }
+  return out.map(x=>`<div class="tip">${typeof x==='object'?x.h:esc(x)}</div>`).join(''); }
+function rfRows(tb){ if(tb.ev) return '';
+  const pv=rfPremio(rfTurnos(tb));
+  return `<div class="tw"><table class="rf-t"><thead><tr><th>Personaje</th><th class="r">Turnos</th><th>Logros (grageas)</th><th>Premio (${pv})</th></tr></thead><tbody>${rfPJs(tb).map(({c,i})=>{ const s=charStats(c,tb), R=rfLogRango(tb,s.grageas);
+    return `<tr><td>${esc(c.n)}</td><td class="r">${s.grageas}</td><td><input class="in num" type="number" min="0" data-rfch="${i}" data-rfk="lgr" value="${esc(c.lgr??'')}" placeholder="${Math.round(s.grageas)}"><div class="muted">${R.min} a ${R.max} (${Math.round(R.lo*100)}-${Math.round(R.hi*100)} %)</div></td><td><label class="chk"><input type="checkbox" data-rfch="${i}" data-rfk="pex" ${c.pex?'checked':''}> Excelencia</label></td></tr>`; }).join('')}</tbody></table></div>`; }
+function rfPLtxt(tb){ const t=masterTurns(tb).posts, k=tb.ev?3:5;
+  return `Si los dejás vacíos: cada jugador recibe 2 cada 15 turnos jugados (2 con 14 o menos) y el master ${k} cada 15 turnos masteados (${t} turno${t===1?'':'s'}: ${rfPLc(t,k)}). Escribí un número solo si la partida tiene otra regla.`; }
+function rfModal(){
+  const P=S.party, ti=Math.min(S.tab,P.tb.length-1), tb=P.tb[ti], lp=tb.lp||{};
+  S.rf={ti};
+  const lk=(k,l)=>`<div class="grow"><label class="f">${l}</label><input class="in" data-rf="${k}" value="${esc(lp[k]??'')}" placeholder="https://…"></div>`;
+  modal(`<h3>Formulario de recompensas</h3><div class="script">${tb.ev?'acontecimiento':'misión'} ✦ ${esc(tb.n||'Tablilla '+(ti+1))}</div>
+    ${tb.ev?'':`<div class="av-f av-bt">${lk('a','Link de la aventura')}${lk('o','Link de la organización')}</div><div class="av-f av-bt">${lk('t1','Link del turno 1')}${lk('tu','Link del último turno')}</div>`}
+    <div class="av-f av-bt">
+      <div class="grow"><label class="f">Puntos Legendarios por jugador</label><input class="in num" type="number" min="0" data-rf="j" value="${esc(lp.j??'')}" placeholder="según turnos"></div>
+      <div class="grow"><label class="f">Puntos Legendarios del master</label><input class="in num" type="number" min="0" data-rf="m" value="${esc(lp.m??'')}" placeholder="${rfPLm({...tb,lp:{}})}"></div>
+    </div>
+    <div class="muted" id="rfPLtxt">${rfPLtxt(tb)}</div>
+    <div id="rfRows">${rfRows(tb)}</div>
+    <div id="rfNotes">${rfNotes(tb)}</div>
+    <textarea class="in code-box av-dc rf-box" id="rfOut" readonly>${esc(rfForm(tb))}</textarea>
+    <div class="row"><button class="btn prime" data-rfcopy="1">Copiar formulario</button></div>
+    <div class="muted">${tb.ev?'Formato de Magic Chef, en BBCode.':'Es el formulario de las normas de misiones: los logros, las recompensas especiales y el nombre de los premios los completás vos en el texto.'} Las cuentas salen de la tablilla y de sus reglas.</div>`);
+  document.querySelector('#layer .panel')?.classList.add('wide');
+}
+function rfRefresh(rows){ const tb=S.party&&S.rf&&S.party.tb[S.rf.ti]; if(!tb) return;
+  const g=id=>document.getElementById(id), o=g('rfOut'), nt=g('rfNotes'), pt=g('rfPLtxt'), rw=g('rfRows');
+  if(o) o.value=rfForm(tb); if(nt) nt.innerHTML=rfNotes(tb); if(pt) pt.innerHTML=rfPLtxt(tb); if(rows&&rw) rw.innerHTML=rfRows(tb); }
+
 /* ════════════════ VISTAS ════════════════ */
 function nav(){
   // solo un enlace discreto para volver; en el inicio no se muestra nada
@@ -2592,6 +2702,7 @@ function masterView(){
       ? `${p.tb.length>1?`<div class="tabs">${p.tb.map((x,i)=>`<button class="tab ${i===t?'act':''}" data-tab="${i}"><span class="dot">✦</span>${esc(x.n||'Tablilla '+(i+1))}</button>`).join('')}</div>`:''}${S.mtab==='mapa'?mapSection(p.tb[t],t):diceSection(p.tb[t],t)}`
       : `${tabsHTML(p,t,true)}${tablilla(p.tb[t],t,true,'')}`}
     <div class="savebar"><span class="st" id="saveSt">${dirty?'Cambios sin guardar ✎':(p.sv?'Guardado n.º '+p.sv:'Sin guardar aún')}</span>
+      <button class="btn" data-rform="1">🏅 Formulario de recompensas</button>
       <button class="btn" data-aviso="1">📣 Avisar el turno</button>
       <button class="btn prime" data-save="1">✦ Guardar turno</button></div>`;
 }
@@ -2727,6 +2838,11 @@ document.addEventListener('input',e=>{
     if(['c','h','tp','th','tf','pd','df','ap'].includes(k)||el.tagName==='SELECT') refreshDice(ti);
     else { const pv=document.querySelector(`#dice-${ti} .dice-prev`); if(pv){ const keep=document.activeElement; refreshDice(ti); const again=document.querySelector(`#dice-${ti} [data-dk="${k}"]`); if(again&&keep===el){ again.focus(); try{again.setSelectionRange(again.value.length,again.value.length)}catch(_){} } } }
     return; }
+  if(el.dataset.rfch!==undefined&&S.mode==='master'){ const tb=S.party.tb[S.rf&&S.rf.ti], c=tb&&tb.ch[+el.dataset.rfch]; if(!c) return;
+    if(el.dataset.rfk==='pex'){ if(el.checked) c.pex=1; else delete c.pex; } else { const v=el.value.trim(); if(v==='') delete c.lgr; else c.lgr=v; }
+    markDirty(); rfRefresh(); return; }
+  if(el.dataset.rf&&S.mode==='master'){ const tb=S.party.tb[S.rf&&S.rf.ti]; if(!tb) return;
+    tb.lp=tb.lp||{}; tb.lp[el.dataset.rf]=el.value.trim(); markDirty(); rfRefresh(); return; }
   if(el.dataset.av&&S.mode==='master'){ const tb=S.party.tb[S.av.ti], k=el.dataset.av; if(!tb) return;
     if(k==='t') S.av.t=Math.max(1,Math.min(tb.nt,parseInt(el.value)||1));
     else if(k==='ls'||k==='mn') S.av[k]=el.checked?1:0;
@@ -2818,6 +2934,9 @@ document.addEventListener('click',async e=>{
     }catch(err){ b.disabled=false; toast(err.message||'Código de ficha no válido'); }
     return; }
   if(d.aviso){ avModal(); return; }
+  if(d.rform){ rfModal(); return; }
+  if(d.rffix){ const tb=p.tb[S.rf&&S.rf.ti]; if(!tb) return; const J=rfJug(tb), V=rfVel(J.nj); Object.assign(tb.r,{M:rfMasterPT(J.nj),N:20,R:V.R,L:V.L,C:20}); markDirty(); rfRefresh(1); toast('✦ Reglas ajustadas a las normas'); return; }
+  if(d.rfcopy){ const tb=p.tb[S.rf&&S.rf.ti]; if(tb) copy(rfForm(tb)); return; }
   if(d.avcopy){ const tb=p.tb[S.av.ti]; if(!tb) return; copy(d.avcopy==='dc'?avDiscord(p,tb,S.av.t):avHTML(p,tb,S.av.t)); return; }
   if(d.mtab){ S.mtab=d.mtab; S.map.place=''; S.map.pv=0; render(); window.scrollTo(0,0); return; }
   if(d.mtool||d.mbr!==undefined||d.mpv||d.mfill!==undefined||d.mpplace||d.mpcancel||d.mpdel||d.mpcol||d.mpadd!==undefined){
