@@ -2395,12 +2395,15 @@ function avInfo(P,tb,t){
   const base=/^https?:$/.test(location.protocol)?baseURL():'https://jesleytherabbit-prog.github.io/misiones/';   // si se abre el archivo suelto, el link apunta igual a la página publicada
   return {F,lim,mision,tabName,msg,pj,link:ok(tb.av.l),paa:P.mc?base+(isShort(P.mc)?'#p=':'#c=')+P.mc:''};
 }
+/* fuentes para el foro: el foro borra los <link>, pero deja pasar <style>: un @import por fuente y sin "&" en la dirección (el foro lo convierte en &amp;) */
+function avFontLink(T){
+  const fams=[...new Set([T.ft,T.fn,T.fb,T.fs].map(x=>x.split(',')[0].replace(/['"]/g,'').trim()).filter(x=>x in AV_FONTS))];
+  return fams.length?`<style>${fams.map(x=>`@import url('https://fonts.googleapis.com/css2?family=${x.replace(/ /g,'+')}${AV_FONTS[x]?':'+AV_FONTS[x]:''}');`).join('')}</style>`:'';
+}
 /* HTML para el foro: todo en una sola línea (el foro convierte los saltos en <br>) y con estilos en línea */
 function avHTML(P,tb,t){
   const T=avTone(), d=avInfo(P,tb,t), C=avClean;
-  const fams=[...new Set([T.ft,T.fn,T.fb,T.fs].map(x=>x.split(',')[0].replace(/['"]/g,'').trim()).filter(x=>x in AV_FONTS))];
-  /* el foro borra los <link>, pero deja pasar <style>: un @import por fuente y sin "&" en la dirección (el foro lo convierte en &amp;) */
-  const fontLink=fams.length?`<style>${fams.map(x=>`@import url('https://fonts.googleapis.com/css2?family=${x.replace(/ /g,'+')}${AV_FONTS[x]?':'+AV_FONTS[x]:''}');`).join('')}</style>`:'';
+  const fontLink=avFontLink(T);
   const kicker=x=>`<div style="font-family:${T.ft};font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:${T.accent}">${x}</div>`;
   const sep=`<div style="height:1px;width:70%;margin:16px auto;background:linear-gradient(90deg,transparent,${T.accent},transparent)"></div>`;
   const paras=C(d.msg).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>`<p style="margin:0 0 10px">${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
@@ -2432,7 +2435,7 @@ function avDiscord(P,tb,t){
   if(d.F.ini&&d.F.lim) L.push(`⚡ Rápido hasta <t:${u(d.F.finRap)}:f> · 🐢 Lento desde <t:${u(d.F.iniLen)}:f>`);
   if(S.av.ls&&d.pj.length) L.push(`👥 ${d.pj.map(c=>c.n).join(', ')}`);
   if(d.link) L.push(`🔗 **Turno:** ${d.link}`);
-  if(d.paa) L.push(`🗝️ **Tablilla:** <${d.paa}>`);
+  if(d.paa) L.push(`🗝️ **Tracker:** <${d.paa}>`);
   return L.join('\n');
 }
 function avNotes(P,tb,t){
@@ -2479,6 +2482,58 @@ function avRefresh(){
   const pr=document.getElementById('avPrev'), dc=document.getElementById('avDc'), nt=document.getElementById('avNotes');
   if(pr) pr.innerHTML=avHTML(P,tb,S.av.t); if(dc) dc.value=avDiscord(P,tb,S.av.t); if(nt) nt.innerHTML=avNotes(P,tb,S.av.t);
 }
+
+/* ── TABLILLA DEL TURNO ──
+   HTML para el post del turno en el foro: título de la misión, número de turno, un bloque por personaje y la hora límite.
+   Los textos son un borrador que queda solo en este navegador (localStorage), así no viajan en el código y los jugadores no los ven antes de tiempo. */
+const LS_TT='avk_tracker_tt';
+const ttKey=(P,ti)=>(P.mc||P.title||'')+'|'+ti;
+function ttDraft(P,ti){ let all={}; try{ all=JSON.parse(localStorage.getItem(LS_TT)||'{}')||{}; }catch(_){}
+  const d=all[ttKey(P,ti)]; return d&&typeof d==='object'?{c:String(d.c||''),x:d.x&&typeof d.x==='object'?d.x:{}}:{c:'',x:{}}; }
+function ttSave(P,ti,d){ let all={}; try{ all=JSON.parse(localStorage.getItem(LS_TT)||'{}')||{}; }catch(_){}
+  if(!d.c.trim()&&!Object.values(d.x).some(v=>String(v).trim())) delete all[ttKey(P,ti)]; else all[ttKey(P,ti)]=d;
+  try{ localStorage.setItem(LS_TT,JSON.stringify(all)); }catch(_){} }
+const ttFecha=d=>zf(d,AR_TZ,{weekday:'long',day:'numeric',month:'long'})+' a las '+zf(d,AR_TZ,{hour:'2-digit',minute:'2-digit',hour12:false});
+function ttHTML(P,tb,t,dr){
+  const T=avTone(), C=avClean, F=fase(tb,t), mision=P.title||'Misión';
+  const paras=x=>C(x).replace(/ +([.,;:!?])/g,'$1').split(/\n\s*\n/).map(y=>y.trim()).filter(Boolean).map(y=>`<p style="margin:0 0 10px">${esc(y).replace(/\n/g,'<br>')}</p>`).join('');
+  const kicker=x=>`<div style="font-family:${T.ft};font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:${T.accent}">${x}</div>`;
+  const sep=`<div style="height:1px;width:70%;margin:18px auto;background:linear-gradient(90deg,transparent,${T.accent},transparent)"></div>`;
+  const cuerpo=dr.c.trim()?`<div style="text-align:left">${paras(dr.c)}</div>`:'';
+  const divs=tb.ch.filter(c=>c.n&&String(dr.x[c.n]||'').trim()).map(c=>`<div style="margin-top:16px;padding:14px 18px;border-radius:12px;background:${T.panel};border:1px solid ${T.line};border-left:3px solid ${T.accent};text-align:left"><div style="font-family:${T.fn};font-size:21px;line-height:1.2;color:${T.name};margin-bottom:8px">${esc(C(c.n).trim())}</div>${paras(dr.x[c.n])}</div>`).join('');
+  let lim='';
+  if(F.lim){ const h=avHusos(F.lim);
+    lim=sep+kicker('✦ Hora límite de posteo ✦')+`<div style="font-family:${T.fn};font-size:20px;color:${T.title};margin:6px 0 2px">${esc(ttFecha(F.lim))} <span style="font-size:13px;color:${T.sub}">(Argentina)</span></div><div style="font-size:12px;color:${T.sub}">${esc(h.es)} en España ✧ ${esc(h.mx)} en México</div>`; }
+  return avFontLink(T)+`<div style="max-width:680px;margin:10px auto;padding:28px 30px;border-radius:16px;background:${T.bg};border:1px solid ${T.border};box-shadow:0 0 0 4px ${T.bg},0 0 0 5px ${T.line};color:${T.text};font-family:${T.fb};font-size:14px;line-height:1.65;text-align:center">`
+    +`<div style="font-family:${T.fn};font-size:34px;line-height:1.15;color:${T.title}">${esc(C(mision).trim())}</div>`
+    +`<div style="font-family:${T.ft};font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:${T.accent};margin-top:8px">✦ Turno ${t} ✦</div>`
+    +sep+cuerpo+divs+lim+`</div>`;
+}
+function ttNotes(P,tb,t,dr){ const out=[];
+  if(!fase(tb,t).lim) out.push('Cargá la fecha límite en ⏱ Tiempos del turno (pestaña Tablillas) y aparece sola al final.');
+  if(!P.title) out.push('Ponele nombre a la misión para que salga como título.');
+  if(!dr.c.trim()&&!tb.ch.some(c=>c.n&&String(dr.x[c.n]||'').trim())) out.push('Escribí el cuerpo o el texto de algún personaje. Los personajes sin texto no aparecen.');
+  return out.map(x=>`<div class="tip">${x}</div>`).join(''); }
+function ttModal(){
+  const P=S.party, ti=Math.min(S.tab,P.tb.length-1), tb=P.tb[ti], dr=ttDraft(P,ti);
+  S.tt={ti,t:turnoActual(tb)};
+  modal(`<h3>Tablilla del turno</h3><div class="script">HTML para el post del turno en el foro</div>
+    <div class="av-f"><div><label class="f">Turno</label><input class="in num" type="number" min="1" max="${tb.nt}" value="${S.tt.t}" data-tt="t"></div></div>
+    <label class="f">Cuerpo (para todos)</label>
+    <textarea class="in av-msg" data-tt="c" placeholder="Lo que pasa en la escena para todo el grupo (opcional)">${esc(dr.c)}</textarea>
+    ${tb.ch.filter(c=>c.n).map(c=>`<label class="f">${esc(c.n)}</label><textarea class="in av-msg" data-tt="x" data-ttn="${esc(c.n)}" placeholder="Lo que le pasa a ${esc(c.n)} (si lo dejás vacío no aparece)">${esc(dr.x[c.n]||'')}</textarea>`).join('')||'<div class="muted">Esta tablilla no tiene personajes todavía.</div>'}
+    <div class="muted">Los textos quedan guardados solo en este navegador: no van en el código, así los jugadores no los ven antes de que publiques el turno. Dejá una línea en blanco entre párrafos.</div>
+    <div class="row"><button class="btn sm ghost" data-ttclear="1">Vaciar los textos</button></div>
+    <div id="ttNotes">${ttNotes(P,tb,S.tt.t,dr)}</div>
+    <div class="av-sec"><div class="av-h">✦ Vista previa <span class="muted">con la estética de la misión</span></div>
+      <div class="av-prev" id="ttPrev">${ttHTML(P,tb,S.tt.t,dr)}</div>
+      <div class="row"><button class="btn prime" data-ttcopy="1">Copiar HTML</button></div>
+      <div class="muted">Pegalo en el mensaje del foro (en modo HTML si tu editor lo pide). No lleva emojis porque el foro no los acepta.</div></div>`);
+  document.querySelector('#layer .panel')?.classList.add('wide');
+}
+function ttRefresh(){ const P=S.party, tb=P&&S.tt&&P.tb[S.tt.ti]; if(!tb) return; const dr=ttDraft(P,S.tt.ti);
+  const pr=document.getElementById('ttPrev'), nt=document.getElementById('ttNotes');
+  if(pr) pr.innerHTML=ttHTML(P,tb,S.tt.t,dr); if(nt) nt.innerHTML=ttNotes(P,tb,S.tt.t,dr); }
 
 /* ── FORMULARIO DE RECOMPENSAS ──
    Misión: el formulario oficial de "Normas de las Misiones y Formulario" (t58). Acontecimiento: el de Magic Chef.
@@ -2702,6 +2757,7 @@ function masterView(){
       ? `${p.tb.length>1?`<div class="tabs">${p.tb.map((x,i)=>`<button class="tab ${i===t?'act':''}" data-tab="${i}"><span class="dot">✦</span>${esc(x.n||'Tablilla '+(i+1))}</button>`).join('')}</div>`:''}${S.mtab==='mapa'?mapSection(p.tb[t],t):diceSection(p.tb[t],t)}`
       : `${tabsHTML(p,t,true)}${tablilla(p.tb[t],t,true,'')}`}
     <div class="savebar"><span class="st" id="saveSt">${dirty?'Cambios sin guardar ✎':(p.sv?'Guardado n.º '+p.sv:'Sin guardar aún')}</span>
+      <button class="btn" data-ttab="1">🖋 Tablilla del turno</button>
       <button class="btn" data-rform="1">🏅 Formulario de recompensas</button>
       <button class="btn" data-aviso="1">📣 Avisar el turno</button>
       <button class="btn prime" data-save="1">✦ Guardar turno</button></div>`;
@@ -2843,6 +2899,10 @@ document.addEventListener('input',e=>{
     markDirty(); rfRefresh(); return; }
   if(el.dataset.rf&&S.mode==='master'){ const tb=S.party.tb[S.rf&&S.rf.ti]; if(!tb) return;
     tb.lp=tb.lp||{}; tb.lp[el.dataset.rf]=el.value.trim(); markDirty(); rfRefresh(); return; }
+  if(el.dataset.tt&&S.mode==='master'){ const P=S.party, tb=S.tt&&P.tb[S.tt.ti], k=el.dataset.tt; if(!tb) return;
+    if(k==='t') S.tt.t=Math.max(1,Math.min(tb.nt,parseInt(el.value)||1));
+    else { const dr=ttDraft(P,S.tt.ti); if(k==='c') dr.c=el.value; else { if(el.value.trim()) dr.x[el.dataset.ttn]=el.value; else delete dr.x[el.dataset.ttn]; } ttSave(P,S.tt.ti,dr); }
+    ttRefresh(); return; }
   if(el.dataset.av&&S.mode==='master'){ const tb=S.party.tb[S.av.ti], k=el.dataset.av; if(!tb) return;
     if(k==='t') S.av.t=Math.max(1,Math.min(tb.nt,parseInt(el.value)||1));
     else if(k==='ls'||k==='mn') S.av[k]=el.checked?1:0;
@@ -2935,6 +2995,9 @@ document.addEventListener('click',async e=>{
     return; }
   if(d.aviso){ avModal(); return; }
   if(d.rform){ rfModal(); return; }
+  if(d.ttab){ ttModal(); return; }
+  if(d.ttcopy){ const tb=S.tt&&p.tb[S.tt.ti]; if(tb) copy(ttHTML(p,tb,S.tt.t,ttDraft(p,S.tt.ti))); return; }
+  if(d.ttclear){ if(!S.tt) return; if(confirmInline(b,'¿Vaciar? Toca otra vez')){ ttSave(p,S.tt.ti,{c:'',x:{}}); ttModal(); } return; }
   if(d.rffix){ const tb=p.tb[S.rf&&S.rf.ti]; if(!tb) return; const J=rfJug(tb), V=rfVel(J.nj); Object.assign(tb.r,{M:rfMasterPT(J.nj),N:20,R:V.R,L:V.L,C:20}); markDirty(); rfRefresh(1); toast('✦ Reglas ajustadas a las normas'); return; }
   if(d.rfcopy){ const tb=p.tb[S.rf&&S.rf.ti]; if(tb) copy(rfForm(tb)); return; }
   if(d.avcopy){ const tb=p.tb[S.av.ti]; if(!tb) return; copy(d.avcopy==='dc'?avDiscord(p,tb,S.av.t):avHTML(p,tb,S.av.t)); return; }
