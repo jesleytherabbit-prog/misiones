@@ -1028,6 +1028,7 @@ footer{text-align:center;font-family:var(--f-script);font-size:22px;color:var(--
 .modal .panel.wide{width:min(780px,100%)}
 .av-f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
 .av-f>div:first-child{width:90px}
+.av-f.av-bt>div:first-child{width:auto}
 .av-f .grow{flex:1;min-width:220px}
 .av-msg{width:100%;min-height:90px;resize:vertical}
 .av-chk{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px}
@@ -1217,7 +1218,7 @@ function habOptions(ch,sel,long){
     +`<optgroup label="Combate">${CBS.map(([k,nm])=>`<option value="${k}" ${k===sel?'selected':''}>${nm} (${cbVal(ch,k)})</option>`).join('')}</optgroup>`;
 }
 const DEF_EV={vb:0,bt:'comp',md:'top3',ok:0,base:20,p1:50,p2:30,p3:20,np:20};
-function newTab(i){ const c=newChar(); c.t=Array(20).fill(''); return { id:uid(), n:'Tablilla '+i, nt:20, m:{n:'',t:Array(20).fill(''),f:Array(20).fill(0)}, r:{...DEF_RULES}, ev:0, e:{...DEF_EV}, lg:[], mp:{u:'',r:0,g:'',p:[]}, av:{m:'',l:'',d:''}, ch:[c] }; }
+function newTab(i){ const c=newChar(); c.t=Array(20).fill(''); return { id:uid(), n:'Tablilla '+i, nt:20, m:{n:'',t:Array(20).fill(''),f:Array(20).fill(0)}, r:{...DEF_RULES}, ev:0, e:{...DEF_EV}, lg:[], mp:{u:'',r:0,g:'',p:[]}, av:{m:'',l:'',d:'',bt:'',bk:''}, ch:[c] }; }
 function newParty(){ return { v:1, title:'', sv:0, at:0, tb:[newTab(1)] }; }
 
 /* normaliza datos (rellena faltantes tras decodificar) */
@@ -1226,7 +1227,7 @@ function normParty(p){
   if(!Array.isArray(p.tb)||!p.tb.length) p.tb=[newTab(1)];
   p.tb=p.tb.map((t,i)=>{
     const b=Object.assign(newTab(i+1),t); b.ch=[];
-    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp); b.av=(a=>({m:String(a.m||''),l:String(a.l||''),d:String(a.d||'')}))(t.av&&typeof t.av==='object'?t.av:{});
+    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp); b.av=(a=>({m:String(a.m||''),l:String(a.l||''),d:String(a.d||''),bt:String(a.bt||''),bk:String(a.bk||'')}))(t.av&&typeof t.av==='object'?t.av:{});
     b.nt=Math.max(1,Math.min(60,parseInt(b.nt)||20));
     b.m=Object.assign({n:'',t:[]},t.m||{});
     b.m.t=fromT(b.m.t,b.nt); b.m.f=fromF(b.m.f,b.nt);
@@ -1308,7 +1309,7 @@ function compact(p){
     return o;
   };
   const c=JSON.parse(JSON.stringify(p));
-  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.av&&!t.av.m&&!t.av.l&&!t.av.d) delete t.av; if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
+  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.av){ ['m','l','d','bt','bk'].forEach(k=>{ if(!t.av[k]) delete t.av[k]; }); if(!Object.keys(t.av).length) delete t.av; } if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
   return strip(c);
 }
 const b64u={
@@ -2364,9 +2365,11 @@ function mapEnd(){ const a=mapAct; if(!a) return; mapAct=null;
 document.addEventListener('pointerup',mapEnd); document.addEventListener('pointercancel',mapEnd);
 
 /* ════════════════ AVISO DE TURNO (foro en HTML + Discord) ════════════════
-   tb.av = {m: mensaje del master, l: link del post del turno, d: mención para Discord}. Lo demás sale de la partida. */
+   tb.av = {m: mensaje del master, l: link del post del turno, d: mención para Discord, bt/bk: texto de los botones "Al turno" y "Al tracker"}. Lo demás sale de la partida. */
 const AV_DEF='Ya está abierto el turno {turno} de {mision}. Pasen a leer y a postear antes de la fecha límite: {limite}.';
 /* fuentes de Google que puede usar el aviso, con los pesos y cursivas que existen para cada una (pedir uno que no existe hace fallar la carga) */
+/* texto por defecto de los botones del aviso (el master los puede cambiar) */
+const AV_BT='Al turno', AV_BK='Al tracker';
 const AV_FONTS={'Cinzel Decorative':'wght@400;700','Cinzel':'wght@400;500;600;700','Cormorant Garamond':'ital,wght@0,400;0,500;0,600;0,700;1,400;1,500','Allura':'','Pinyon Script':'','Quicksand':'wght@400;500;600;700','Nunito':'ital,wght@0,400;0,600;0,700;1,400','IM Fell English SC':'','IM Fell DW Pica':'ital@0;1','IM Fell Double Pica':'ital@0;1','Mrs Saint Delafield':''};
 /* el foro no acepta emojis: se sacan, salvo los símbolos de texto de siempre */
 const avClean=s=>String(s??'').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍]/gu,ch=>'✦✧☾❄'.includes(ch)?ch:'');
@@ -2405,8 +2408,8 @@ function avHTML(P,tb,t){
       :`<div style="font-size:12px;color:${T.sub};margin-top:8px">Las últimas ${n(fz.hl)} h cuentan como posteo lento.</div>`;
     lim=`<div style="background:${T.panel};border:1px solid ${T.line};border-radius:12px;padding:12px 16px;margin-top:8px">${kicker('✦ Fecha límite ✦')}<div style="font-family:${T.fn};font-size:21px;color:${T.title};margin:6px 0 2px">${esc(d.lim.ar)} <span style="font-size:13px;color:${T.sub}">(Argentina)</span></div><div style="font-size:12px;color:${T.sub}">${esc(d.lim.es)} en España ✧ ${esc(d.lim.mx)} en México</div>${fases}</div>`; }
   const pjs=S.av.ls&&d.pj.length?`<div style="margin-top:16px">${kicker('Convocados')}<div style="margin-top:6px;font-family:${T.fn};font-size:16px;color:${T.name}">${d.pj.map(c=>esc(C(c.n))).join(` <span style="color:${T.accent}">✧</span> `)}</div></div>`:'';
-  const btn=(u,txt,main)=>`<a href="${esc(u)}" target="_blank" style="display:inline-block;margin:4px;padding:9px 22px;border-radius:999px;text-decoration:none;font-family:${T.ft};font-size:12px;letter-spacing:.16em;${main?`background:${T.btnBg};color:${T.btnTxt};border:1px solid ${T.btnBg}`:`background:transparent;color:${T.accent};border:1px solid ${T.accent}`}">${txt}</a>`;
-  const btns=d.link||d.paa?`<div style="margin-top:18px">${d.link?btn(d.link,'IR AL TURNO',1):''}${d.paa?btn(d.paa,'VER LA TABLILLA',!d.link):''}</div>`:'';
+  const btn=(u,txt,main)=>`<a href="${esc(u)}" target="_blank" style="display:inline-block;margin:4px;padding:9px 22px;border-radius:999px;text-decoration:none;font-family:${T.ft};font-size:12px;letter-spacing:.16em;text-transform:uppercase;${main?`background:${T.btnBg};color:${T.btnTxt};border:1px solid ${T.btnBg}`:`background:transparent;color:${T.accent};border:1px solid ${T.accent}`}">${txt}</a>`;
+  const btns=d.link||d.paa?`<div style="margin-top:18px">${d.link?btn(d.link,esc(C(tb.av.bt.trim()||AV_BT)),1):''}${d.paa?btn(d.paa,esc(C(tb.av.bk.trim()||AV_BK)),!d.link):''}</div>`:'';
   const menc=S.av.mn?d.pj.filter(c=>c.p&&c.p.trim()).map(c=>`@"${C(c.p.trim()).replace(/"/g,'')}"`).join(' '):'';
   return fontLink+`<div style="max-width:620px;margin:10px auto;padding:26px 28px;border-radius:16px;background:${T.bg};border:1px solid ${T.border};box-shadow:0 0 0 4px ${T.bg},0 0 0 5px ${T.line};color:${T.text};font-family:${T.fb};font-size:14px;line-height:1.6;text-align:center">`
     +kicker('✦ '+esc(C(d.mision))+' ✦')
@@ -2433,7 +2436,7 @@ function avDiscord(P,tb,t){
 function avNotes(P,tb,t){
   const d=avInfo(P,tb,t), out=[];
   if(!d.F.lim) out.push('Cargá la fecha límite en ⏱ Tiempos del turno (pestaña Tablillas) y aparece sola, con las horas de España y México.');
-  if(!d.paa) out.push('Guardá el turno una vez para que se sume el botón “Ver la tablilla”.');
+  if(!d.paa) out.push('Guardá el turno una vez para que se sume el botón del tracker.');
   if(tb.av.l.trim()&&!d.link) out.push('El link del turno tiene que empezar con https://');
   if(S.av.mn&&!d.pj.some(c=>c.p&&c.p.trim())) out.push('Para mencionar, completá “Jugador/a (usuario del foro)” en cada personaje.');
   return out.map(x=>`<div class="tip">${x}</div>`).join('');
@@ -2445,6 +2448,10 @@ function avModal(){
     <div class="av-f">
       <div><label class="f">Turno</label><input class="in num" type="number" min="1" max="${tb.nt}" value="${S.av.t}" data-av="t"></div>
       <div class="grow"><label class="f">Link del turno (el post en el foro)</label><input class="in" data-av="l" value="${esc(tb.av.l)}" placeholder="https://hp-avada-kedavra.foroactivo.com/t…"></div>
+    </div>
+    <div class="av-f av-bt">
+      <div class="grow"><label class="f">Botón del turno</label><input class="in" data-av="bt" value="${esc(tb.av.bt)}" placeholder="${esc(AV_BT)}" maxlength="40"></div>
+      <div class="grow"><label class="f">Botón del tracker</label><input class="in" data-av="bk" value="${esc(tb.av.bk)}" placeholder="${esc(AV_BK)}" maxlength="40"></div>
     </div>
     <label class="f">Mensaje</label>
     <textarea class="in av-msg" data-av="m" placeholder="${esc(AV_DEF)}">${esc(tb.av.m)}</textarea>
