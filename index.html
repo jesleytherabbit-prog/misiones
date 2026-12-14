@@ -2369,7 +2369,7 @@ document.addEventListener('pointerup',mapEnd); document.addEventListener('pointe
 /* ════════════════ AVISO DE TURNO (foro en HTML + Discord) ════════════════
    tb.av = {m: mensaje del master, l: link del post del turno, d: mención para Discord, bt/bk: texto de los botones "Al turno" y "Al tracker"}. Lo demás sale de la partida. */
 const AV_DEF='Ya está abierto el turno {turno} de {mision}. Pasen a leer y a postear antes de la fecha límite: {limite}.';
-/* fuentes de Google que puede usar el aviso, con los pesos y cursivas que existen para cada una (pedir uno que no existe hace fallar la carga) */
+/* fuentes de Google que puede usar el aviso, con los pesos y cursivas que existen para cada una (pedir uno que no existe hace fallar la carga). Si se agrega una, sumarla también a fuentes-foro.css */
 /* texto por defecto de los botones del aviso (el master los puede cambiar) */
 const AV_BT='Al turno', AV_BK='Al tracker';
 const AV_FONTS={'Cinzel Decorative':'wght@400;700','Cinzel':'wght@400;500;600;700','Cormorant Garamond':'ital,wght@0,400;0,500;0,600;0,700;1,400;1,500','Allura':'','Pinyon Script':'','Quicksand':'wght@400;500;600;700','Nunito':'ital,wght@0,400;0,600;0,700;1,400','IM Fell English SC':'','IM Fell DW Pica':'ital@0;1','IM Fell Double Pica':'ital@0;1','Mrs Saint Delafield':''};
@@ -2395,10 +2395,12 @@ function avInfo(P,tb,t){
   const base=/^https?:$/.test(location.protocol)?baseURL():'https://jesleytherabbit-prog.github.io/misiones/';   // si se abre el archivo suelto, el link apunta igual a la página publicada
   return {F,lim,mision,tabName,msg,pj,link:ok(tb.av.l),paa:P.mc?base+(isShort(P.mc)?'#p=':'#c=')+P.mc:''};
 }
-/* fuentes para el foro: el foro borra los <link>, pero deja pasar <style>: un @import por fuente y sin "&" en la dirección (el foro lo convierte en &amp;) */
+/* fuentes para el foro: el foro no carga fuentes pedidas desde el mensaje, pero sí una hoja de estilo externa por <link> (como las firmas).
+   fuentes-foro.css (en este mismo repo, servido por jsDelivr) importa todas las de AV_FONTS. */
+const AV_FONTS_CSS='https://cdn.jsdelivr.net/gh/jesleytherabbit-prog/misiones@main/fuentes-foro.css';
 function avFontLink(T){
-  const fams=[...new Set([T.ft,T.fn,T.fb,T.fs].map(x=>x.split(',')[0].replace(/['"]/g,'').trim()).filter(x=>x in AV_FONTS))];
-  return fams.length?`<style>${fams.map(x=>`@import url('https://fonts.googleapis.com/css2?family=${x.replace(/ /g,'+')}${AV_FONTS[x]?':'+AV_FONTS[x]:''}');`).join('')}</style>`:'';
+  const fams=[T.ft,T.fn,T.fb,T.fs].map(x=>x.split(',')[0].replace(/['"]/g,'').trim()).filter(x=>x in AV_FONTS);
+  return fams.length?`<link rel="stylesheet" href="${AV_FONTS_CSS}">`:'';
 }
 /* HTML para el foro: todo en una sola línea (el foro convierte los saltos en <br>) y con estilos en línea */
 function avHTML(P,tb,t){
