@@ -1024,6 +1024,21 @@ footer{text-align:center;font-family:var(--f-script);font-size:22px;color:var(--
   .tb-head{grid-template-columns:1fr}
   .savebar .st{display:none}
 }
+/* ───── AVISO DE TURNO ───── */
+.modal .panel.wide{width:min(780px,100%)}
+.av-f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.av-f>div:first-child{width:90px}
+.av-f .grow{flex:1;min-width:220px}
+.av-msg{width:100%;min-height:90px;resize:vertical}
+.av-chk{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px}
+.av-chk .chk{display:flex;align-items:center;gap:6px}
+.av-sec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.skin-dk .av-sec{border-color:var(--sk-border2)}
+.av-h{font-family:var(--f-title);font-size:13px;letter-spacing:.14em;margin-bottom:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.av-h .muted{letter-spacing:0;font-family:var(--f-body)}
+.av-prev{border-radius:14px;padding:12px;background:repeating-linear-gradient(45deg,rgba(128,128,128,.07) 0 10px,transparent 10px 20px);box-shadow:inset 0 0 0 1px var(--line)}
+.av-dc{min-height:150px;margin-top:8px}
+
 /* ───── MAPA: niebla, oscuridad y pines ───── */
 :root{--map-fog:#4a4658}
 .skin-dk{--map-fog:#2c3044}
@@ -1202,7 +1217,7 @@ function habOptions(ch,sel,long){
     +`<optgroup label="Combate">${CBS.map(([k,nm])=>`<option value="${k}" ${k===sel?'selected':''}>${nm} (${cbVal(ch,k)})</option>`).join('')}</optgroup>`;
 }
 const DEF_EV={vb:0,bt:'comp',md:'top3',ok:0,base:20,p1:50,p2:30,p3:20,np:20};
-function newTab(i){ const c=newChar(); c.t=Array(20).fill(''); return { id:uid(), n:'Tablilla '+i, nt:20, m:{n:'',t:Array(20).fill(''),f:Array(20).fill(0)}, r:{...DEF_RULES}, ev:0, e:{...DEF_EV}, lg:[], mp:{u:'',r:0,g:'',p:[]}, ch:[c] }; }
+function newTab(i){ const c=newChar(); c.t=Array(20).fill(''); return { id:uid(), n:'Tablilla '+i, nt:20, m:{n:'',t:Array(20).fill(''),f:Array(20).fill(0)}, r:{...DEF_RULES}, ev:0, e:{...DEF_EV}, lg:[], mp:{u:'',r:0,g:'',p:[]}, av:{m:'',l:'',d:''}, ch:[c] }; }
 function newParty(){ return { v:1, title:'', sv:0, at:0, tb:[newTab(1)] }; }
 
 /* normaliza datos (rellena faltantes tras decodificar) */
@@ -1211,7 +1226,7 @@ function normParty(p){
   if(!Array.isArray(p.tb)||!p.tb.length) p.tb=[newTab(1)];
   p.tb=p.tb.map((t,i)=>{
     const b=Object.assign(newTab(i+1),t); b.ch=[];
-    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp);
+    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp); b.av=(a=>({m:String(a.m||''),l:String(a.l||''),d:String(a.d||'')}))(t.av&&typeof t.av==='object'?t.av:{});
     b.nt=Math.max(1,Math.min(60,parseInt(b.nt)||20));
     b.m=Object.assign({n:'',t:[]},t.m||{});
     b.m.t=fromT(b.m.t,b.nt); b.m.f=fromF(b.m.f,b.nt);
@@ -1293,7 +1308,7 @@ function compact(p){
     return o;
   };
   const c=JSON.parse(JSON.stringify(p));
-  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
+  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.av&&!t.av.m&&!t.av.l&&!t.av.d) delete t.av; if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
   return strip(c);
 }
 const b64u={
@@ -1940,7 +1955,7 @@ document.addEventListener('toggle',e=>{ if(e.target.id==='themePanel') S.themeOp
 function sealOf(code){ let h=2166136261; for(let i=0;i<code.length;i++){h^=code.charCodeAt(i);h=Math.imul(h,16777619);} return (h>>>0).toString(36).toUpperCase().slice(0,5).padStart(5,'0'); }
 
 /* ════════════════ ESTADO ════════════════ */
-let S={ dice:{}, logView:{}, cr:{}, map:{tool:'move',br:1,pv:0,place:''}, pw:null, mode:'home', party:null, view:null, tab:0, vtab:0, filter:'', lastCode:'' };
+let S={ dice:{}, logView:{}, cr:{}, map:{tool:'move',br:1,pv:0,place:''}, av:{ti:0,t:1,ls:1,mn:0}, pw:null, mode:'home', party:null, view:null, tab:0, vtab:0, filter:'', lastCode:'' };
 const ls={ get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
 function draftSave(){ if(S.party) ls.set(LS_DRAFT,{party:S.party,lastCode:S.lastCode}); } // borrador completo (con ids) para no perder nada al recargar
 /* recuerda qué secciones (Ventajas/Trasfondos/Inventario/Notas) dejaste abiertas o cerradas */
@@ -2348,6 +2363,112 @@ function mapEnd(){ const a=mapAct; if(!a) return; mapAct=null;
   markDirty(); mapPinStates(a.stage,a.tb); }
 document.addEventListener('pointerup',mapEnd); document.addEventListener('pointercancel',mapEnd);
 
+/* ════════════════ AVISO DE TURNO (foro en HTML + Discord) ════════════════
+   tb.av = {m: mensaje del master, l: link del post del turno, d: mención para Discord}. Lo demás sale de la partida. */
+const AV_DEF='Ya está abierto el turno {turno} de {mision}. Pasen a leer y a postear antes de la fecha límite: {limite}.';
+const AV_FONTS=['Cinzel Decorative','Cinzel','Cormorant Garamond','Allura','Pinyon Script','Quicksand','Nunito','IM Fell English SC','IM Fell DW Pica','IM Fell Double Pica','Mrs Saint Delafield'];
+/* el foro no acepta emojis: se sacan, salvo los símbolos de texto de siempre */
+const avClean=s=>String(s??'').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍]/gu,ch=>'✦✧☾❄'.includes(ch)?ch:'');
+/* colores y fuentes de la skin o tema que está aplicado ahora */
+function avTone(){
+  const cs=getComputedStyle(document.documentElement), v=k=>cs.getPropertyValue('--'+k).trim(), cl=document.documentElement.classList;
+  const f={ft:v('f-title'),fn:v('f-name'),fb:v('f-body'),fs:v('f-script')};
+  if(cl.contains('skin-dk')) return {...f,bg:v('sk-bg'),panel:v('sk-panel2'),border:v('sk-border'),line:v('sk-border2'),title:v('sk-title'),accent:v('sk-accent'),name:v('sk-name'),text:v('sk-text'),sub:v('sk-sub'),btnBg:v('sk-accent'),btnTxt:v('sk-bg')};
+  if(cl.contains('dark')) return {...f,bg:v('bg-deep'),panel:v('bg-mid'),border:v('oro'),line:`rgba(${v('champagne-rgb')},.25)`,title:v('champagne'),accent:v('champagne'),name:v('rosa'),text:v('ink'),sub:v('muted'),btnBg:v('champagne'),btnTxt:v('carbon')};
+  return {...f,bg:v('perla'),panel:'rgba(255,255,255,.55)',border:v('oro'),line:`rgba(${v('oro-rgb')},.45)`,title:v('ciruela'),accent:v('oro'),name:v('lila'),text:v('ink'),sub:v('muted'),btnBg:v('lila'),btnTxt:v('perla')};
+}
+function avHusos(d){ const h=tz=>zf(d,tz,{hour:'2-digit',minute:'2-digit',hour12:false}), dia=tz=>zf(d,tz,{day:'numeric'}), otro=tz=>dia(tz)!==dia(AR_TZ)?' del '+zf(d,tz,{weekday:'long'}):'';
+  return {ar:fechaArg(d), es:h('Europe/Madrid')+otro('Europe/Madrid'), mx:h('America/Mexico_City')+otro('America/Mexico_City')}; }
+const avCorta=d=>zf(d,AR_TZ,{weekday:'short',day:'numeric'})+' '+zf(d,AR_TZ,{hour:'2-digit',minute:'2-digit',hour12:false});
+function avInfo(P,tb,t){
+  const F=fase(tb,t), pj=tb.ch.filter(c=>c.n), tabName=/^Tablilla \d+$/.test(tb.n||'')||!tb.n?'':tb.n;
+  const lim=F.lim?avHusos(F.lim):null, mision=P.title||'la misión';
+  const msg=(tb.av.m.trim()||AV_DEF).replace(/\{(turno|mision|misión|tablilla|limite|límite)\}/gi,(_,k)=>{ k=k.toLowerCase();
+    return k==='turno'?t:k.startsWith('mis')?mision:k==='tablilla'?(tabName||tb.n||''):(lim?lim.ar+' (hora Argentina)':'a confirmar'); });
+  const ok=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+  const base=/^https?:$/.test(location.protocol)?baseURL():'https://jesleytherabbit-prog.github.io/misiones/';   // si se abre el archivo suelto, el link apunta igual a la página publicada
+  return {F,lim,mision,tabName,msg,pj,link:ok(tb.av.l),paa:P.mc?base+(isShort(P.mc)?'#p=':'#c=')+P.mc:''};
+}
+/* HTML para el foro: todo en una sola línea (el foro convierte los saltos en <br>) y con estilos en línea */
+function avHTML(P,tb,t){
+  const T=avTone(), d=avInfo(P,tb,t), C=avClean;
+  const fams=[...new Set([T.ft,T.fn,T.fb,T.fs].map(x=>x.split(',')[0].replace(/['"]/g,'').trim()).filter(x=>AV_FONTS.includes(x)))];
+  const fontLink=fams.length?`<link href="https://fonts.googleapis.com/css2?${fams.map(x=>'family='+x.replace(/ /g,'+')).join('&')}&display=swap" rel="stylesheet">`:'';
+  const kicker=x=>`<div style="font-family:${T.ft};font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:${T.accent}">${x}</div>`;
+  const sep=`<div style="height:1px;width:70%;margin:16px auto;background:linear-gradient(90deg,transparent,${T.accent},transparent)"></div>`;
+  const paras=C(d.msg).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>`<p style="margin:0 0 10px">${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
+  let lim='';
+  if(d.lim){ const F=d.F, fz=fzOf(tb);
+    const fases=F.ini?`<div style="font-size:12px;color:${T.sub};margin-top:8px">Posteo rápido hasta el <b style="color:${T.text}">${esc(avCorta(F.finRap))}</b>${F.iniLen?` ✧ posteo lento desde el <b style="color:${T.text}">${esc(avCorta(F.iniLen))}</b>`:''} <span style="opacity:.8">(hora Argentina)</span></div>`
+      :`<div style="font-size:12px;color:${T.sub};margin-top:8px">Las últimas ${n(fz.hl)} h cuentan como posteo lento.</div>`;
+    lim=`<div style="background:${T.panel};border:1px solid ${T.line};border-radius:12px;padding:12px 16px;margin-top:8px">${kicker('✦ Fecha límite ✦')}<div style="font-family:${T.fn};font-size:21px;color:${T.title};margin:6px 0 2px">${esc(d.lim.ar)} <span style="font-size:13px;color:${T.sub}">(Argentina)</span></div><div style="font-size:12px;color:${T.sub}">${esc(d.lim.es)} en España ✧ ${esc(d.lim.mx)} en México</div>${fases}</div>`; }
+  const pjs=S.av.ls&&d.pj.length?`<div style="margin-top:16px">${kicker('Convocados')}<div style="margin-top:6px;font-family:${T.fn};font-size:16px;color:${T.name}">${d.pj.map(c=>esc(C(c.n))).join(` <span style="color:${T.accent}">✧</span> `)}</div></div>`:'';
+  const btn=(u,txt,main)=>`<a href="${esc(u)}" target="_blank" style="display:inline-block;margin:4px;padding:9px 22px;border-radius:999px;text-decoration:none;font-family:${T.ft};font-size:12px;letter-spacing:.16em;${main?`background:${T.btnBg};color:${T.btnTxt};border:1px solid ${T.btnBg}`:`background:transparent;color:${T.accent};border:1px solid ${T.accent}`}">${txt}</a>`;
+  const btns=d.link||d.paa?`<div style="margin-top:18px">${d.link?btn(d.link,'IR AL TURNO',1):''}${d.paa?btn(d.paa,'VER LA TABLILLA',!d.link):''}</div>`:'';
+  const menc=S.av.mn?d.pj.filter(c=>c.p&&c.p.trim()).map(c=>`@"${C(c.p.trim()).replace(/"/g,'')}"`).join(' '):'';
+  return fontLink+`<div style="max-width:620px;margin:10px auto;padding:26px 28px;border-radius:16px;background:${T.bg};border:1px solid ${T.border};box-shadow:0 0 0 4px ${T.bg},0 0 0 5px ${T.line};color:${T.text};font-family:${T.fb};font-size:14px;line-height:1.6;text-align:center">`
+    +kicker('✦ '+esc(C(d.mision))+' ✦')
+    +`<div style="font-family:${T.fn};font-size:36px;line-height:1.15;color:${T.title};margin-top:6px">Turno ${t}</div>`
+    +(d.tabName?`<div style="font-family:${T.fs};font-size:24px;color:${T.name}">${esc(C(d.tabName))}</div>`:'')
+    +sep+`<div style="text-align:left">${paras}</div>`+lim+pjs+btns
+    +`<div style="margin-top:18px;font-family:${T.ft};font-size:9px;letter-spacing:.24em;color:${T.sub};opacity:.8">PAA ✦ PLATAFORMA DE AVENTURAS AVADENSES</div></div>`
+    +(menc?`<br>${menc}`:'');
+}
+/* texto para Discord: los horarios con <t:…> se ven en la hora de cada uno */
+function avDiscord(P,tb,t){
+  const d=avInfo(P,tb,t), u=x=>Math.floor(x.getTime()/1000), L=[];
+  if(tb.av.d.trim()) L.push(tb.av.d.trim());
+  L.push(`## 📜 Turno ${t} · ${d.mision}${d.tabName?' · '+d.tabName:''}`);
+  d.msg.split('\n').forEach(x=>L.push('> '+x));
+  L.push('');
+  if(d.F.lim) L.push(`⏰ **Fecha límite:** <t:${u(d.F.lim)}:F> (<t:${u(d.F.lim)}:R>)`);
+  if(d.F.ini&&d.F.lim) L.push(`⚡ Rápido hasta <t:${u(d.F.finRap)}:f> · 🐢 Lento desde <t:${u(d.F.iniLen)}:f>`);
+  if(S.av.ls&&d.pj.length) L.push(`👥 ${d.pj.map(c=>c.n).join(', ')}`);
+  if(d.link) L.push(`🔗 **Turno:** ${d.link}`);
+  if(d.paa) L.push(`🗝️ **Tablilla:** <${d.paa}>`);
+  return L.join('\n');
+}
+function avNotes(P,tb,t){
+  const d=avInfo(P,tb,t), out=[];
+  if(!d.F.lim) out.push('Cargá la fecha límite en ⏱ Tiempos del turno (pestaña Tablillas) y aparece sola, con las horas de España y México.');
+  if(!d.paa) out.push('Guardá el turno una vez para que se sume el botón “Ver la tablilla”.');
+  if(tb.av.l.trim()&&!d.link) out.push('El link del turno tiene que empezar con https://');
+  if(S.av.mn&&!d.pj.some(c=>c.p&&c.p.trim())) out.push('Para mencionar, completá “Jugador/a (usuario del foro)” en cada personaje.');
+  return out.map(x=>`<div class="tip">${x}</div>`).join('');
+}
+function avModal(){
+  const P=S.party, ti=Math.min(S.tab,P.tb.length-1), tb=P.tb[ti];
+  S.av.ti=ti; S.av.t=turnoActual(tb);
+  modal(`<h3>Avisar el turno</h3><div class="script">para el foro y para Discord</div>
+    <div class="av-f">
+      <div><label class="f">Turno</label><input class="in num" type="number" min="1" max="${tb.nt}" value="${S.av.t}" data-av="t"></div>
+      <div class="grow"><label class="f">Link del turno (el post en el foro)</label><input class="in" data-av="l" value="${esc(tb.av.l)}" placeholder="https://hp-avada-kedavra.foroactivo.com/t…"></div>
+    </div>
+    <label class="f">Mensaje</label>
+    <textarea class="in av-msg" data-av="m" placeholder="${esc(AV_DEF)}">${esc(tb.av.m)}</textarea>
+    <div class="muted">Escribilo una vez y queda guardado en la tablilla. Podés usar {turno}, {mision}, {tablilla} y {limite}: se completan solos.</div>
+    <div class="av-chk">
+      <label class="chk"><input type="checkbox" data-av="ls" ${S.av.ls?'checked':''}> Lista de personajes</label>
+      <label class="chk"><input type="checkbox" data-av="mn" ${S.av.mn?'checked':''}> Mencionar a los jugadores en el foro (@usuario)</label>
+    </div>
+    <div id="avNotes">${avNotes(P,tb,S.av.t)}</div>
+    <div class="av-sec"><div class="av-h">✦ Para el foro <span class="muted">HTML con la estética de la misión</span></div>
+      <div class="av-prev" id="avPrev">${avHTML(P,tb,S.av.t)}</div>
+      <div class="row"><button class="btn prime" data-avcopy="html">Copiar HTML</button></div>
+      <div class="muted">Pegalo en el mensaje del foro (en modo HTML si tu editor lo pide). No lleva emojis porque el foro no los acepta.</div></div>
+    <div class="av-sec"><div class="av-h">✦ Para Discord</div>
+      <label class="f">Mención (opcional)</label><input class="in" data-av="d" value="${esc(tb.av.d)}" placeholder="Ej: @Misión del Eco, @everyone">
+      <textarea class="in code-box av-dc" id="avDc" readonly>${esc(avDiscord(P,tb,S.av.t))}</textarea>
+      <div class="row"><button class="btn prime" data-avcopy="dc">Copiar para Discord</button></div>
+      <div class="muted">Las fechas van con el formato de Discord: cada uno las ve en su propia hora.</div></div>`);
+  document.querySelector('#layer .panel')?.classList.add('wide');
+}
+function avRefresh(){
+  const P=S.party, tb=P&&P.tb[S.av.ti]; if(!tb) return;
+  const pr=document.getElementById('avPrev'), dc=document.getElementById('avDc'), nt=document.getElementById('avNotes');
+  if(pr) pr.innerHTML=avHTML(P,tb,S.av.t); if(dc) dc.value=avDiscord(P,tb,S.av.t); if(nt) nt.innerHTML=avNotes(P,tb,S.av.t);
+}
+
 /* ════════════════ VISTAS ════════════════ */
 function nav(){
   // solo un enlace discreto para volver; en el inicio no se muestra nada
@@ -2462,6 +2583,7 @@ function masterView(){
       ? `${p.tb.length>1?`<div class="tabs">${p.tb.map((x,i)=>`<button class="tab ${i===t?'act':''}" data-tab="${i}"><span class="dot">✦</span>${esc(x.n||'Tablilla '+(i+1))}</button>`).join('')}</div>`:''}${S.mtab==='mapa'?mapSection(p.tb[t],t):diceSection(p.tb[t],t)}`
       : `${tabsHTML(p,t,true)}${tablilla(p.tb[t],t,true,'')}`}
     <div class="savebar"><span class="st" id="saveSt">${dirty?'Cambios sin guardar ✎':(p.sv?'Guardado n.º '+p.sv:'Sin guardar aún')}</span>
+      <button class="btn" data-aviso="1">📣 Avisar el turno</button>
       <button class="btn prime" data-save="1">✦ Guardar turno</button></div>`;
 }
 
@@ -2550,6 +2672,7 @@ async function saveTurn(){
       <button class="btn prime" data-copy="outCode">Copiar código</button>
       <button class="btn sm" data-copytext="${esc(link)}">🔗 Copiar link directo</button>
       <button class="btn sm" data-copytext="${esc(bb)}">Copiar con BBCode</button>
+      <button class="btn sm dark" data-aviso="1">📣 Avisar el turno</button>
     </div>
     ${short?`<details class="rules" style="margin-top:12px"><summary>Código largo de respaldo</summary>
       <textarea class="in code-box" readonly style="margin-top:8px">${esc(long)}</textarea>
@@ -2595,6 +2718,11 @@ document.addEventListener('input',e=>{
     if(['c','h','tp','th','tf','pd','df','ap'].includes(k)||el.tagName==='SELECT') refreshDice(ti);
     else { const pv=document.querySelector(`#dice-${ti} .dice-prev`); if(pv){ const keep=document.activeElement; refreshDice(ti); const again=document.querySelector(`#dice-${ti} [data-dk="${k}"]`); if(again&&keep===el){ again.focus(); try{again.setSelectionRange(again.value.length,again.value.length)}catch(_){} } } }
     return; }
+  if(el.dataset.av&&S.mode==='master'){ const tb=S.party.tb[S.av.ti], k=el.dataset.av; if(!tb) return;
+    if(k==='t') S.av.t=Math.max(1,Math.min(tb.nt,parseInt(el.value)||1));
+    else if(k==='ls'||k==='mn') S.av[k]=el.checked?1:0;
+    else { tb.av[k]=el.value; markDirty(); }
+    avRefresh(); return; }
   if(el.dataset.mpname!==undefined&&S.mode==='master'){ const tb=S.party.tb[+el.dataset.ti], i=+el.dataset.mpname, q=tb.mp.p[i]; if(!q) return; q.n=el.value;
     const pin=document.querySelector(`.map-stage .map-pin[data-pin="p${i}"]`);
     if(pin){ const nm=q.n||'Pin'; pin.title=nm; pin.querySelector('.map-lbl').textContent=nm; pin.querySelector('.map-dot').textContent=([...nm.trim()][0]||'✦').toUpperCase(); }
@@ -2680,6 +2808,8 @@ document.addEventListener('click',async e=>{
       toast(list.length>1?`✦ ${list.length} fichas cargadas`:'✦ Ficha de '+(list[0].personaje||'personaje')+' cargada');
     }catch(err){ b.disabled=false; toast(err.message||'Código de ficha no válido'); }
     return; }
+  if(d.aviso){ avModal(); return; }
+  if(d.avcopy){ const tb=p.tb[S.av.ti]; if(!tb) return; copy(d.avcopy==='dc'?avDiscord(p,tb,S.av.t):avHTML(p,tb,S.av.t)); return; }
   if(d.mtab){ S.mtab=d.mtab; S.map.place=''; S.map.pv=0; render(); window.scrollTo(0,0); return; }
   if(d.mtool||d.mbr!==undefined||d.mpv||d.mfill!==undefined||d.mpplace||d.mpcancel||d.mpdel||d.mpcol||d.mpadd!==undefined){
     const tb=p.tb[Math.min(S.tab,p.tb.length-1)];
