@@ -1036,6 +1036,17 @@ footer{text-align:center;font-family:var(--f-script);font-size:22px;color:var(--
 .av-chk{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px}
 .av-chk .chk{display:flex;align-items:center;gap:6px}
 .av-sec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.tf-sec{margin-bottom:16px}.tf-sec>summary{cursor:pointer;list-style:none;text-align:center}.tf-sec>summary::-webkit-details-marker{display:none}
+.tf-sec .sec-title{margin:0}.tf-sec .muted{text-align:center}
+.tf-tw{overflow-x:auto;margin-top:10px}
+.tf-t{width:100%;border-collapse:collapse;font-size:13px}.tf-t th,.tf-t td{padding:6px 8px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+.tf-t th{font-family:var(--f-title);font-size:11px;letter-spacing:.12em;font-weight:600;opacity:.85}
+.tf-t td.tn{white-space:nowrap;font-family:var(--f-title);text-align:center;width:1%}
+.tf-t .in{min-width:0;width:100%}.tf-t select.in{min-width:170px}
+.tf-t tr.now td{background:rgba(var(--oro-rgb),.14)}.tf-t tr.past td{opacity:.5}
+.tf-t .tf-bn{font-size:11.5px;margin-top:3px;opacity:.85}
+.skin-dk .tf-t th,.skin-dk .tf-t td{border-color:var(--sk-border2)}
+.cr-plan{font-size:12px;margin:0 0 6px}
 .skin-dk .av-sec{border-color:var(--sk-border2)}
 .av-h{font-family:var(--f-title);font-size:13px;letter-spacing:.14em;margin-bottom:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .av-h .muted{letter-spacing:0;font-family:var(--f-body)}
@@ -1229,7 +1240,7 @@ function normParty(p){
   if(!Array.isArray(p.tb)||!p.tb.length) p.tb=[newTab(1)];
   p.tb=p.tb.map((t,i)=>{
     const b=Object.assign(newTab(i+1),t); b.ch=[];
-    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp); b.lp=(a=>Object.fromEntries(['j','m','a','o','t1','tu'].map(k=>[k,String(a[k]??'')])))(t.lp&&typeof t.lp==='object'?t.lp:{}); b.av=(a=>({m:String(a.m||''),l:String(a.l||''),d:String(a.d||''),bt:String(a.bt||''),bk:String(a.bk||'')}))(t.av&&typeof t.av==='object'?t.av:{});
+    b.r=Object.assign({...DEF_RULES},t.r||{}); b.lg=Array.isArray(t.lg)?t.lg:[]; b.fz=Object.assign({hr:24,hl:12,pl:'N',t:{}},t.fz||{}); b.ev=t.ev?1:0; b.e=Object.assign({...DEF_EV},t.e||{}); b.mp=normMap(t.mp); b.lp=(a=>Object.fromEntries(['j','m','a','o','t1','tu'].map(k=>[k,String(a[k]??'')])))(t.lp&&typeof t.lp==='object'?t.lp:{}); b.tf=tfNorm(t.tf); b.av=(a=>({m:String(a.m||''),l:String(a.l||''),d:String(a.d||''),bt:String(a.bt||''),bk:String(a.bk||'')}))(t.av&&typeof t.av==='object'?t.av:{});
     b.nt=Math.max(1,Math.min(60,parseInt(b.nt)||20));
     b.m=Object.assign({n:'',t:[]},t.m||{});
     b.m.t=fromT(b.m.t,b.nt); b.m.f=fromF(b.m.f,b.nt);
@@ -1311,7 +1322,7 @@ function compact(p){
     return o;
   };
   const c=JSON.parse(JSON.stringify(p));
-  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.lp){ ['j','m','a','o','t1','tu'].forEach(k=>{ if(t.lp[k]==='') delete t.lp[k]; }); if(!Object.keys(t.lp).length) delete t.lp; } if(t.av){ ['m','l','d','bt','bk'].forEach(k=>{ if(!t.av[k]) delete t.av[k]; }); if(!Object.keys(t.av).length) delete t.av; } if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
+  delete c.rg; c.tb.forEach(t=>{ delete t.lg; t.m.f=(t.m.f||[]).map((x,i)=>t.m.t[i]==='X'?x:0); while(t.m.f.length&&!t.m.f[t.m.f.length-1]) t.m.f.pop(); if(!t.m.f.length) delete t.m.f; t.m.t=toT(t.m.t); t.ch.forEach(ch=>{ ch.t=toT(ch.t); if(ch.mk&&!ch.mk[3]) ch.mk=ch.mk.slice(0,3); }); if(t.lp){ ['j','m','a','o','t1','tu'].forEach(k=>{ if(t.lp[k]==='') delete t.lp[k]; }); if(!Object.keys(t.lp).length) delete t.lp; } if(t.tf){ Object.keys(t.tf).forEach(k=>{ const q=t.tf[k]; if(!q.h&&!q.x&&!q.n){ delete t.tf[k]; return; } ['h','x','n'].forEach(z=>{ if(!q[z]) delete q[z]; }); if(q.df===9||q.df==null) delete q.df; }); if(!Object.keys(t.tf).length) delete t.tf; } if(t.av){ ['m','l','d','bt','bk'].forEach(k=>{ if(!t.av[k]) delete t.av[k]; }); if(!Object.keys(t.av).length) delete t.av; } if(t.mp){ if(!t.mp.u) delete t.mp; else { if(!t.mp.g) delete t.mp.g; t.mp.p.forEach(q=>{ if(!q.h) delete q.h; }); } } });
   return strip(c);
 }
 const b64u={
@@ -1685,30 +1696,66 @@ function pwModal(after){
 }
 
 
+/* ── Acontecimiento: tiradas futuras ──
+   tb.tf = {turno: {h, x, df, n}}: la tirada elegida para cada turno. h = habilidad (clave de HABS o de combate), x = texto libre
+   (para una habilidad que no está en la lista, p. ej. "Voluntad + Arte/Artesanía (Cocina)"), df = dificultad (9 si falta), n = nota para los jugadores. */
+function tfNorm(o){ const out={}; if(!o||typeof o!=='object') return out;
+  Object.entries(o).forEach(([k,q])=>{ const t=parseInt(k); if(!(t>=1)||!q||typeof q!=='object') return;
+    out[t]={h:String(q.h||''),x:String(q.x||''),df:ESC_N[n(q.df)]?n(q.df):9,n:String(q.n||'')}; });
+  return out; }
+const tfOf=(tb,t)=>{ const q=tb.tf&&tb.tf[t]; return q&&(q.h||q.x)?q:null; };
+function tfHabName(k){ const h=HABS.find(x=>x[0]===k); if(h) return ATR_N[h[2]]+' + '+h[1]; const c=CBS.find(x=>x[0]===k); return c?c[1]:''; }
+function tfLabel(q){ const a=q.h?tfHabName(q.h):''; return a&&q.x.trim()?a+' ('+q.x.trim()+')':a||q.x.trim(); }
+const tfDif=q=>`${ESC_N[q.df]||'Moderada'} (${q.df||9})`;
+/* habilidad del personaje para esa tirada: la elegida, o la que coincide por nombre con el texto libre */
+function tfKey(ch,q){ if(!q) return ''; if(q.h) return q.h;
+  const nk=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim(), x=nk(q.x);
+  if(!x) return ''; const h=charHabs(ch).filter(([,nm])=>{ const m=nk(nm); return m&&x.includes(m); }).sort((a,b)=>b[1].length-a[1].length)[0];
+  return h?h[0]:''; }
+function tfBonus(ch,q){ const k=tfKey(ch,q); if(!k) return null; const rp=rollParts(ch,k); return {v:rp.av+rp.hv,miss:rp.miss}; }
+function tfOptions(sel){
+  return `<option value="">— elegí —</option>`+ATRS.map(([a,an])=>`<optgroup label="${an}">${HABS.filter(h=>h[2]===a).map(h=>`<option value="${h[0]}" ${h[0]===sel?'selected':''}>${esc(h[1])}</option>`).join('')}</optgroup>`).join('')
+    +`<optgroup label="Combate">${CBS.map(([k,nm])=>`<option value="${k}" ${k===sel?'selected':''}>${nm}</option>`).join('')}</optgroup>`; }
+function tfBonusHTML(tb,q){ const pj=tb.ch.filter(c=>c.n); if(!pj.length) return '';
+  return `<div class="tf-bn">${pj.map(c=>{ const b=tfBonus(c,q); return `${esc(c.n)} <b>${b?(b.v>=0?'+':'')+b.v:'?'}</b>`; }).join(' · ')}</div>`; }
+function tfSection(tb,ti,edit){
+  const tA=turnoActual(tb), plans=Object.keys(tb.tf||{}).map(Number).filter(t=>tfOf(tb,t)).sort((a,b)=>a-b);
+  if(!edit&&!plans.length) return '';
+  const row=t=>{ const q=(tb.tf&&tb.tf[t])||{h:'',x:'',df:9,n:''}, on=tfOf(tb,t), cls=t===tA?'now':t<tA?'past':'';
+    const k=z=>`data-tf="${z}" data-ti="${ti}" data-tfn="${t}"`;
+    if(edit) return `<tr class="${cls}"><td class="tn">${t}</td><td><select class="in" ${k('h')}>${tfOptions(q.h)}</select>${on&&t===tA?tfBonusHTML(tb,q):''}</td><td><input class="in" ${k('x')} value="${esc(q.x)}" placeholder="u otra: Voluntad + Arte (Cocina)"></td><td><select class="in" ${k('df')}>${ESCALA.map(([v,nm])=>`<option value="${v}" ${v===q.df?'selected':''}>${nm} (${v})</option>`).join('')}</select></td><td><input class="in" ${k('n')} value="${esc(q.n)}" placeholder="Nota para los jugadores"></td></tr>`;
+    return `<tr class="${cls}"><td class="tn">${t}</td><td><b>${esc(tfLabel(q))}</b>${t>=tA?tfBonusHTML(tb,q):''}</td><td>${esc(tfDif(q))}</td><td>${esc(q.n)}</td></tr>`; };
+  const turns=edit?Array.from({length:tb.nt},(_,i)=>i+1):plans;
+  const head=edit?'<tr><th>Turno</th><th>Habilidad</th><th>Otra tirada</th><th>Dificultad</th><th>Nota</th></tr>':'<tr><th>Turno</th><th>Tirada</th><th>Dificultad</th><th>Nota</th></tr>';
+  return `<details class="panel tf-sec" data-fold="tf:${ti}" ${foldAttr(`tf:${ti}`,true)}><summary><h3 class="sec-title">✧ TIRADAS FUTURAS ✧</h3></summary>
+    <div class="muted">${edit?'Elegí la tirada de cada turno: la ven los jugadores en su vista, ya viene elegida al anotar las tiradas en la tarjeta y sale en el aviso de turno.':'La tirada que toca en cada turno. El número al lado de cada nombre es su bonus (atributo + habilidad).'}</div>
+    <div class="tf-tw"><table class="tf-t"><thead>${head}</thead><tbody>${turns.map(row).join('')}</tbody></table></div></details>`;
+}
+
 /* ── Acontecimiento: anotar tiradas del foro en la tarjeta de cada participante ── */
 function crState(ch){
-  if(!S.cr[ch.id]) S.cr[ch.id]={turno:1,tt:0,h:'',d:'',df:9,mod:0,pd:0};
+  if(!S.cr[ch.id]) S.cr[ch.id]={turno:1,tt:0,h:'',d:'',df:'',mod:0,pd:0};
   const st=S.cr[ch.id];
   if(!st.tt){ let last=-1; ch.t.forEach((x,i)=>{ if(x&&x!=='S') last=i; }); st.turno=Math.max(1,last+1); } // turno que acaba de postear, hasta que lo cambies a mano
   return st;
 }
-function crCalc(ch,st){
-  const rp=rollParts(ch,st.h);
-  return {rp,h:[rp.key],an:rp.an,hn:rp.hn,av:rp.av,hv:rp.hv,df:n(st.df),dn:ESC_N[n(st.df)]||'Dificultad',md:Math.max(-20,Math.min(7,n(st.mod)))};
+function crCalc(ch,st,tb){
+  const q=tb?tfOf(tb,n(st.turno)):null, rp=rollParts(ch,st.h||tfKey(ch,q)), df=st.df!==''?n(st.df):(q?q.df:9);
+  return {q,rp,h:[rp.key],an:rp.an,hn:rp.hn,av:rp.av,hv:rp.hv,df,dn:ESC_N[df]||'Dificultad',md:Math.max(-20,Math.min(7,n(st.mod)))};
 }
 function cardRollHTML(ch,tb,ti,ci){
   if(S.party.rg) return `<div class="muted">🔒 El registro está protegido: desbloquealo en la pestaña 🎲 El Dado.</div>`;
-  const st=crState(ch), c=crCalc(ch,st), habs=charHabs(ch);
+  const st=crState(ch), c=crCalc(ch,st,tb), habs=charHabs(ch);
   const ck=k=>`data-ck="${k}" data-ti="${ti}" data-ci="${ci}"`;
   const mine=(tb.lg||[]).map((e,i)=>({e,i})).filter(x=>x.e.who===(ch.n||'Personaje')).sort((a,b)=>a.e.t-b.e.t);
   let list='';
   [...new Set(mine.map(x=>x.e.t))].forEach(t=>{ list+=`<div class="lg-h">TURNO ${t}:</div>`+mine.filter(x=>x.e.t===t).map(({e,i})=>`<div class="lg-l"><span>${esc(logLine(e,0).replace(/^✦ [^—]+— /,'✦ '))}</span><button class="x" data-dellog="${ti}.${i}" title="Borrar">×</button></div>`).join(''); });
-  return `<div class="cr-form">
+  return `${c.q?`<div class="cr-plan muted">✦ Tirada del turno ${n(st.turno)}: <b>${esc(tfLabel(c.q))}</b> · ${esc(tfDif(c.q))}</div>`:''}<div class="cr-form">
       <div><label class="f">Turno</label><input class="in num" type="number" min="1" value="${st.turno}" ${ck('turno')} data-num="1"></div>
       <div class="cr-h"><label class="f">Habilidad</label><select class="in" ${ck('h')}>${habOptions(ch,c.rp.key,false)}</select>${c.rp.miss?`<div class="evwarn" style="margin-top:4px">Falta ${esc(c.rp.miss)}: cargalo en 📐 Atributos y habilidades.</div>`:''}</div>
       <div><label class="f">Dado</label><input class="in num" type="number" min="1" max="10" value="${esc(st.d)}" ${ck('d')} data-num="1" placeholder="1-10" ${st.pd?'disabled':''}></div>
       <div><label class="f">Mod.</label><input class="in num" type="number" value="${st.mod}" ${ck('mod')} data-num="1"></div>
-      <div class="cr-df"><label class="f">Dificultad</label><select class="in" ${ck('df')} data-num="1">${ESCALA.map(([v,nm])=>`<option value="${v}" ${v===n(st.df)?'selected':''}>${nm} (${v})</option>`).join('')}</select></div>
+      <div class="cr-df"><label class="f">Dificultad</label><select class="in" ${ck('df')} data-num="1">${ESCALA.map(([v,nm])=>`<option value="${v}" ${v===c.df?'selected':''}>${nm} (${v})</option>`).join('')}</select></div>
       <label class="chk"><input type="checkbox" ${ck('pd')} ${st.pd?'checked':''}> PD (10)</label>
       <button class="btn sm prime" data-crok="${ti}.${ci}">✦ Anotar</button>
     </div>
@@ -1716,7 +1763,7 @@ function cardRollHTML(ch,tb,ti,ci){
 }
 function refreshCard(ti,ci){ const el=document.getElementById(`cr-${ti}-${ci}`); if(el){ el.innerHTML=cardRollHTML(S.party.tb[ti].ch[ci],S.party.tb[ti],ti,ci); skinClean(); } }
 function crAdd(ti,ci){
-  const tb=S.party.tb[ti], ch=tb.ch[ci], st=crState(ch), c=crCalc(ch,st);
+  const tb=S.party.tb[ti], ch=tb.ch[ci], st=crState(ch), c=crCalc(ch,st,tb);
   let d=st.pd?10:parseInt(st.d);
   if(!(d>=1&&d<=10)){ toast('Escribí el número que salió en el dado del foro (1 a 10)'); return; }
   if(st.pd){ if(n(ch.pd[0])>=n(ch.pd[1])){ toast('No le quedan Puntos de Destino'); return; } ch.pd[0]=n(ch.pd[0])+1; }
@@ -2206,7 +2253,7 @@ function tablilla(tb,ti,edit,filter){
       </div>
       ${MASTER_LEGEND}
       ${tb.ev?`<div class="evsum"><div class="evhead">Acontecimiento · ${tb.e.bt==='coop'?'cooperativo':'competitivo'}</div><div data-calc="ev" data-tb="${ti}">${evSummary(tb)}</div></div>`:''}
-    </section>`;
+    </section>${tb.ev?tfSection(tb,ti,edit):''}`;
   let chars=tb.ch.map((c,ci)=>({c,ci}));
   if(filter) chars=chars.filter(x=>x.c.id===filter);
   const cards=chars.map(({c,ci})=>charCard(c,tb,ti,ci,edit)).join('');
@@ -2393,7 +2440,7 @@ function avInfo(P,tb,t){
     return k==='turno'?t:k.startsWith('mis')?mision:k==='tablilla'?(tabName||tb.n||''):(lim?lim.ar+' (hora Argentina)':'a confirmar'); });
   const ok=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
   const base=/^https?:$/.test(location.protocol)?baseURL():'https://jesleytherabbit-prog.github.io/misiones/';   // si se abre el archivo suelto, el link apunta igual a la página publicada
-  return {F,lim,mision,tabName,msg,pj,link:ok(tb.av.l),paa:P.mc?base+(isShort(P.mc)?'#p=':'#c=')+P.mc:''};
+  return {F,lim,mision,tabName,msg,pj,tf:tb.ev?tfOf(tb,t):null,link:ok(tb.av.l),paa:P.mc?base+(isShort(P.mc)?'#p=':'#c=')+P.mc:''};
 }
 /* fuentes para el foro: el foro no carga fuentes pedidas desde el mensaje, pero sí una hoja de estilo externa por <link> (como las firmas).
    fuentes-foro.css (en este mismo repo, servido por jsDelivr) importa todas las de AV_FONTS. */
@@ -2422,10 +2469,13 @@ function avHTML(P,tb,t){
     +kicker('✦ '+esc(C(d.mision))+' ✦')
     +`<div style="font-family:${T.fn};font-size:36px;line-height:1.15;color:${T.title};margin-top:6px">Turno ${t}</div>`
     +(d.tabName?`<div style="font-family:${T.fs};font-size:24px;color:${T.name}">${esc(C(d.tabName))}</div>`:'')
-    +sep+`<div style="text-align:left">${paras}</div>`+lim+pjs+btns
+    +sep+`<div style="text-align:left">${paras}</div>`+avTfHTML(T,d.tf,kicker)+lim+pjs+btns
     +`<div style="margin-top:18px;font-family:${T.ft};font-size:9px;letter-spacing:.24em;color:${T.sub};opacity:.8">PAA ✦ PLATAFORMA DE AVENTURAS AVADENSES</div></div>`
     +(menc?`<br>${menc}`:'');
 }
+/* la tirada del turno (acontecimiento), para el aviso y la tablilla del turno */
+function avTfHTML(T,q,kicker){ if(!q) return ''; const C=avClean;
+  return `<div style="background:${T.panel};border:1px solid ${T.line};border-radius:12px;padding:12px 16px;margin-top:8px">${kicker('✦ Tirada del turno ✦')}<div style="font-family:${T.fn};font-size:19px;color:${T.title};margin:6px 0 2px">${esc(C(tfLabel(q)))}</div><div style="font-size:12px;color:${T.sub}">Dificultad ${esc(tfDif(q))}${q.n.trim()?` ✧ ${esc(C(q.n.trim()))}`:''}</div></div>`; }
 /* texto para Discord: los horarios con <t:…> se ven en la hora de cada uno */
 function avDiscord(P,tb,t){
   const d=avInfo(P,tb,t), u=x=>Math.floor(x.getTime()/1000), L=[];
@@ -2434,6 +2484,7 @@ function avDiscord(P,tb,t){
   d.msg.split('\n').forEach(x=>L.push('> '+x));
   L.push('');
   if(d.F.lim) L.push(`⏰ **Fecha límite:** <t:${u(d.F.lim)}:F> (<t:${u(d.F.lim)}:R>)`);
+  if(d.tf) L.push(`🎲 **Tirada del turno:** ${tfLabel(d.tf)} · ${tfDif(d.tf)}${d.tf.n.trim()?' · '+d.tf.n.trim():''}`);
   if(d.F.ini&&d.F.lim) L.push(`⚡ Rápido hasta <t:${u(d.F.finRap)}:f> · 🐢 Lento desde <t:${u(d.F.iniLen)}:f>`);
   if(S.av.ls&&d.pj.length) L.push(`👥 ${d.pj.map(c=>c.n).join(', ')}`);
   if(d.link) L.push(`🔗 **Turno:** ${d.link}`);
@@ -2509,7 +2560,7 @@ function ttHTML(P,tb,t,dr){
   return avFontLink(T)+`<div style="max-width:680px;margin:10px auto;padding:28px 30px;border-radius:16px;background:${T.bg};border:1px solid ${T.border};box-shadow:0 0 0 4px ${T.bg},0 0 0 5px ${T.line};color:${T.text};font-family:${T.fb};font-size:14px;line-height:1.65;text-align:center">`
     +`<div style="font-family:${T.fn};font-size:34px;line-height:1.15;color:${T.title}">${esc(C(mision).trim())}</div>`
     +`<div style="font-family:${T.ft};font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:${T.accent};margin-top:8px">✦ Turno ${t} ✦</div>`
-    +sep+cuerpo+divs+lim+`</div>`;
+    +sep+cuerpo+divs+(tb.ev&&tfOf(tb,t)?`<div style="margin-top:16px">${avTfHTML(T,tfOf(tb,t),kicker)}</div>`:'')+lim+`</div>`;
 }
 function ttNotes(P,tb,t,dr){ const out=[];
   if(!fase(tb,t).lim) out.push('Cargá la fecha límite en ⏱ Tiempos del turno (pestaña Tablillas) y aparece sola al final.');
@@ -2884,10 +2935,14 @@ document.addEventListener('input',e=>{
     else if(el.dataset.fzh){ fz[el.dataset.fzh]=el.dataset.fzh==='pl'?el.value:(el.value===''?'':+el.value); const t=turnoActual(tb); tb.ch.forEach(c=>aplicarHora(tb,t,c)); }
     else fz.cur=el.value===''?0:+el.value;
     markDirty(); if(e.type==='change'||el.type==='datetime-local') render(); return; }
+  if(el.dataset.tf&&S.mode==='master'){ const ti=+el.dataset.ti, t=+el.dataset.tfn, tb=S.party.tb[ti], k=el.dataset.tf; if(!tb||!(t>=1)) return;
+    tb.tf=tb.tf||{}; const q=tb.tf[t]||(tb.tf[t]={h:'',x:'',df:9,n:''}); q[k]=k==='df'?+el.value:el.value; markDirty();
+    if(el.tagName==='SELECT'){ const sc=window.scrollY; render(); window.scrollTo(0,sc); } return; }
   if(el.dataset.ck){ const ti=+el.dataset.ti, ci=+el.dataset.ci, st=crState(S.party.tb[ti].ch[ci]), k=el.dataset.ck;
     st[k]=el.type==='checkbox'?(el.checked?1:0):(el.dataset.num?(el.value===''?'':+el.value):el.value);
     if(k==='turno') st.tt=1;
     if(k==='pd'||el.tagName==='SELECT') refreshCard(ti,ci);
+    else if(k==='turno'){ refreshCard(ti,ci); const again=document.querySelector(`#cr-${ti}-${ci} [data-ck="turno"]`); if(again){ again.focus(); try{ again.setSelectionRange(again.value.length,again.value.length); }catch(_){} } }
     return; }
   if(el.dataset.dk){ const ti=+el.dataset.ti, st=diceState(ti,S.party.tb[ti]), k=el.dataset.dk;
     st[k]=el.type==='checkbox'?(el.checked?1:0):(el.dataset.num?(el.value===''?'':+el.value):el.value);
