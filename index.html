@@ -1779,6 +1779,24 @@ function crAdd(ti,ci){
 const AR_TZ='America/Argentina/Buenos_Aires';
 const argDate=v=>{ if(!v) return null; const d=new Date(v.length===16?v+':00-03:00':v); return isNaN(d)?null:d; };
 const argInput=d=>d?new Date(d.getTime()-3*36e5).toISOString().slice(0,16):'';
+/* zona horaria de la partida: P.tz = '' (Argentina) o 'ES' (España). Las fechas se guardan siempre en hora argentina
+   (así los códigos viejos siguen igual); solo cambia cómo se escriben y se muestran. */
+const ES_TZ='Europe/Madrid';
+const curP=()=>S.mode==='view'?S.view:S.party;
+const tzOf=P=>P&&P.tz==='ES'?ES_TZ:AR_TZ;
+const TZ=()=>tzOf(curP());
+const tzName=(P=curP())=>P&&P.tz==='ES'?'española':'argentina';   // se usa como "hora …"
+const tzCorto=(P=curP())=>P&&P.tz==='ES'?'Esp.':'Arg.';
+/* fecha → "AAAA-MM-DDTHH:MM" en esa zona, y al revés (España cambia de hora en verano: se calcula con Intl) */
+function zoneStr(d,tz){ if(!d) return ''; const o=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));
+  return `${o.year}-${o.month}-${o.day}T${o.hour==='24'?'00':o.hour}:${o.minute}`; }
+function zoneParse(v,tz){ const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v||''); if(!m) return null;
+  const want=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]); let t=want;
+  for(let i=0;i<3;i++){ const got=zoneStr(new Date(t),tz), g=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(got); t+=want-Date.UTC(+g[1],g[2]-1,+g[3],+g[4],+g[5]); }
+  return new Date(t); }
+/* lo guardado (hora argentina) ↔ lo que se ve en el campo (hora de la partida) */
+const toField=v=>TZ()===AR_TZ?(v||''):zoneStr(argDate(v),TZ());
+const fromField=v=>!v?'':TZ()===AR_TZ?v:argInput(zoneParse(v,TZ()));
 function fzOf(tb){ tb.fz=tb.fz||{}; if(tb.fz.hr==null) tb.fz.hr=24; if(tb.fz.hl==null) tb.fz.hl=12; if(!tb.fz.pl) tb.fz.pl='N'; tb.fz.t=tb.fz.t||{}; return tb.fz; }
 function turnoActual(tb){ const fz=fzOf(tb); if(fz.cur) return Math.min(tb.nt,Math.max(1,n(fz.cur)));
   let last=-1; tb.m.t.forEach((x,i)=>{ if(x) last=i; }); return Math.min(tb.nt,Math.max(1,last+1)); }
@@ -1798,9 +1816,8 @@ const FASE_SIG={rap:'pasa a normal en',nor:'pasa a lento en',len:'cierra en',ant
 const FASE_LET={rap:'R',nor:'N',len:'L'};
 function falta(iso){ const ms=new Date(iso)-Date.now(); if(ms<=0) return 'ahora'; const m=Math.floor(ms/6e4), d=Math.floor(m/1440), h=Math.floor(m%1440/60), mi=m%60; return d?`${d} d ${h} h`:h?`${h} h ${mi} min`:`${mi} min`; }
 const zf=(d,tz,o)=>new Intl.DateTimeFormat('es-AR',Object.assign({timeZone:tz},o)).format(d);
-function fechaArg(d){ return zf(d,AR_TZ,{weekday:'long',day:'numeric'})+' a las '+zf(d,AR_TZ,{hour:'2-digit',minute:'2-digit',hour12:false}); }
-function tresHusos(d){ const dia=tz=>zf(d,tz,{day:'numeric'}), h=tz=>zf(d,tz,{hour:'2-digit',minute:'2-digit',hour12:false}), otro=tz=>dia(tz)!==dia(AR_TZ)?' del '+zf(d,tz,{weekday:'long'}):'';
-  return `${fechaArg(d)} 🇦🇷 (${h('Europe/Madrid')}${otro('Europe/Madrid')} 🇪🇸 · ${h('America/Mexico_City')}${otro('America/Mexico_City')} 🇲🇽)`; }
+function fechaArg(d){ const tz=TZ(); return zf(d,tz,{weekday:'long',day:'numeric'})+' a las '+zf(d,tz,{hour:'2-digit',minute:'2-digit',hour12:false}); }
+function tresHusos(d){ return `${fechaArg(d)} (hora ${tzName()})`; }
 function faseBanner(tb,t){
   const F=fase(tb,t), fz=fzOf(tb); if(F.f==='sin') return '';
   let bar='';
@@ -1838,17 +1855,18 @@ function fzEditor(tb,ti){
   return `<details class="panel rules fz-ed" data-fold="m:${tb.id}:fz" ${foldAttr(`m:${tb.id}:fz`,!z.i&&!z.l)}><summary>⏱ Tiempos del turno ${t}</summary>
     <div class="rules-grid">
       <div><label class="f">Turno actual</label><input class="in num" type="number" min="1" max="${tb.nt}" value="${t}" data-fzcur="${ti}"></div>
-      <div><label class="f">Tu post del turno (hora Arg.)</label><input class="in" type="datetime-local" value="${esc(z.i||'')}" data-fzk="i" data-ti="${ti}" data-t="${t}"></div>
-      <div><label class="f">Fecha límite (hora Arg.)</label><input class="in" type="datetime-local" value="${esc(z.l||'')}" data-fzk="l" data-ti="${ti}" data-t="${t}"></div>
+      <div><label class="f">Tu post del turno (hora ${tzCorto()})</label><input class="in" type="datetime-local" value="${esc(toField(z.i))}" data-fzk="i" data-ti="${ti}" data-t="${t}"></div>
+      <div><label class="f">Fecha límite (hora ${tzCorto()})</label><input class="in" type="datetime-local" value="${esc(toField(z.l))}" data-fzk="l" data-ti="${ti}" data-t="${t}"></div>
       <div><label class="f">Rápido: primeras (h)</label><input class="in num" type="number" min="0" value="${fz.hr}" data-fzh="hr" data-ti="${ti}"></div>
       <div><label class="f">Lento: últimas (h)</label><input class="in num" type="number" min="0" value="${fz.hl}" data-fzh="hl" data-ti="${ti}"></div>
+      <div><label class="f">Zona horaria (toda la partida)</label><select class="in" data-tz="1"><option value="" ${S.party.tz==='ES'?'':'selected'}>Hora argentina</option><option value="ES" ${S.party.tz==='ES'?'selected':''}>Hora española</option></select></div>
       <div><label class="f">Con permiso cuenta como</label><select class="in" data-fzh="pl" data-ti="${ti}">${['R','N','L'].map(k=>`<option value="${k}" ${fz.pl===k?'selected':''}>${ST[k]}</option>`).join('')}</select></div>
     </div>
     ${tb.ch.some(c=>c.n)?`<div class="pt-h">Posteos del turno ${t}</div>
     <div class="pt-tab">${tb.ch.map((c,ci)=>{ if(!c.n) return ''; const r=letraPorHora(tb,t,c), cur=c.t[t-1];
       return `<div class="pt-row">
         <b>${esc(c.n)}</b>
-        <input class="in" type="datetime-local" value="${esc((c.pt||{})[t]||'')}" data-pth="${ti}.${ci}" data-t="${t}" title="Fecha y hora del post (hora Argentina)">
+        <input class="in" type="datetime-local" value="${esc(toField((c.pt||{})[t]))}" data-pth="${ti}.${ci}" data-t="${t}" title="Fecha y hora del post (hora ${tzName()})">
         <button class="btn sm ghost" data-ptnow="${ti}.${ci}" title="Poner la hora de ahora">Ahora</button>
         <label class="chk" title="Posteó después de la fecha límite con permiso del master"><input type="checkbox" data-ptok="${ti}.${ci}" data-t="${t}" ${(c.pok||{})[t]?'checked':''}> Fuera de tiempo con permiso</label>
         <span class="pt-res">${r?`<span class="tsel st-${r.L}">${ST_SHORT[r.L]}</span> ${esc(r.why)}`:cur?`<span class="tsel st-${cur}">${ST_SHORT[cur]}</span> <span class="muted">marcado a mano</span>`:'<span class="muted">sin postear</span>'}</span>
@@ -2430,14 +2448,13 @@ function avTone(){
   if(cl.contains('dark')) return {...f,bg:v('bg-deep'),panel:v('bg-mid'),border:v('oro'),line:`rgba(${v('champagne-rgb')},.25)`,title:v('champagne'),accent:v('champagne'),name:v('rosa'),text:v('ink'),sub:v('muted'),btnBg:v('champagne'),btnTxt:v('carbon')};
   return {...f,bg:v('perla'),panel:'rgba(255,255,255,.55)',border:v('oro'),line:`rgba(${v('oro-rgb')},.45)`,title:v('ciruela'),accent:v('oro'),name:v('lila'),text:v('ink'),sub:v('muted'),btnBg:v('lila'),btnTxt:v('perla')};
 }
-function avHusos(d){ const h=tz=>zf(d,tz,{hour:'2-digit',minute:'2-digit',hour12:false}), dia=tz=>zf(d,tz,{day:'numeric'}), otro=tz=>dia(tz)!==dia(AR_TZ)?' del '+zf(d,tz,{weekday:'long'}):'';
-  return {ar:fechaArg(d), es:h('Europe/Madrid')+otro('Europe/Madrid'), mx:h('America/Mexico_City')+otro('America/Mexico_City')}; }
-const avCorta=d=>zf(d,AR_TZ,{weekday:'short',day:'numeric'})+' '+zf(d,AR_TZ,{hour:'2-digit',minute:'2-digit',hour12:false});
+function avHusos(d){ return {ar:fechaArg(d)}; }
+const avCorta=d=>zf(d,TZ(),{weekday:'short',day:'numeric'})+' '+zf(d,TZ(),{hour:'2-digit',minute:'2-digit',hour12:false});
 function avInfo(P,tb,t){
   const F=fase(tb,t), pj=tb.ch.filter(c=>c.n), tabName=/^Tablilla \d+$/.test(tb.n||'')||!tb.n?'':tb.n;
   const lim=F.lim?avHusos(F.lim):null, mision=P.title||'la misión';
   const msg=(tb.av.m.trim()||AV_DEF).replace(/\{(turno|mision|misión|tablilla|limite|límite)\}/gi,(_,k)=>{ k=k.toLowerCase();
-    return k==='turno'?t:k.startsWith('mis')?mision:k==='tablilla'?(tabName||tb.n||''):(lim?lim.ar+' (hora Argentina)':'a confirmar'); });
+    return k==='turno'?t:k.startsWith('mis')?mision:k==='tablilla'?(tabName||tb.n||''):(lim?lim.ar+' (hora '+tzName(P)+')':'a confirmar'); });
   const ok=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
   const base=/^https?:$/.test(location.protocol)?baseURL():'https://jesleytherabbit-prog.github.io/misiones/';   // si se abre el archivo suelto, el link apunta igual a la página publicada
   return {F,lim,mision,tabName,msg,pj,tf:tb.ev?tfOf(tb,t):null,link:ok(tb.av.l),paa:P.mc?base+(isShort(P.mc)?'#p=':'#c=')+P.mc:''};
@@ -2458,9 +2475,9 @@ function avHTML(P,tb,t){
   const paras=C(d.msg).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>`<p style="margin:0 0 10px">${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
   let lim='';
   if(d.lim){ const F=d.F, fz=fzOf(tb);
-    const fases=F.ini?`<div style="font-size:12px;color:${T.sub};margin-top:8px">Posteo rápido hasta el <b style="color:${T.text}">${esc(avCorta(F.finRap))}</b>${F.iniLen?` ✧ posteo lento desde el <b style="color:${T.text}">${esc(avCorta(F.iniLen))}</b>`:''} <span style="opacity:.8">(hora Argentina)</span></div>`
+    const fases=F.ini?`<div style="font-size:12px;color:${T.sub};margin-top:8px">Posteo rápido hasta el <b style="color:${T.text}">${esc(avCorta(F.finRap))}</b>${F.iniLen?` ✧ posteo lento desde el <b style="color:${T.text}">${esc(avCorta(F.iniLen))}</b>`:''} <span style="opacity:.8">(hora ${tzName(P)})</span></div>`
       :`<div style="font-size:12px;color:${T.sub};margin-top:8px">Las últimas ${n(fz.hl)} h cuentan como posteo lento.</div>`;
-    lim=`<div style="background:${T.panel};border:1px solid ${T.line};border-radius:12px;padding:12px 16px;margin-top:8px">${kicker('✦ Fecha límite ✦')}<div style="font-family:${T.fn};font-size:21px;color:${T.title};margin:6px 0 2px">${esc(d.lim.ar)} <span style="font-size:13px;color:${T.sub}">(Argentina)</span></div><div style="font-size:12px;color:${T.sub}">${esc(d.lim.es)} en España ✧ ${esc(d.lim.mx)} en México</div>${fases}</div>`; }
+    lim=`<div style="background:${T.panel};border:1px solid ${T.line};border-radius:12px;padding:12px 16px;margin-top:8px">${kicker('✦ Fecha límite ✦')}<div style="font-family:${T.fn};font-size:21px;color:${T.title};margin:6px 0 2px">${esc(d.lim.ar)} <span style="font-size:13px;color:${T.sub}">(hora ${tzName(P)})</span></div>${fases}</div>`; }
   const pjs=S.av.ls&&d.pj.length?`<div style="margin-top:16px">${kicker('Convocados')}<div style="margin-top:6px;font-family:${T.fn};font-size:16px;color:${T.name}">${d.pj.map(c=>esc(C(c.n))).join(` <span style="color:${T.accent}">✧</span> `)}</div></div>`:'';
   const btn=(u,txt,main)=>`<a href="${esc(u)}" target="_blank" style="display:inline-block;margin:4px;padding:9px 22px;border-radius:999px;text-decoration:none;font-family:${T.ft};font-size:12px;letter-spacing:.16em;text-transform:uppercase;${main?`background:${T.btnBg};color:${T.btnTxt};border:1px solid ${T.btnBg}`:`background:transparent;color:${T.accent};border:1px solid ${T.accent}`}">${txt}</a>`;
   const btns=d.link||d.paa?`<div style="margin-top:18px">${d.link?btn(d.link,esc(C(tb.av.bt.trim()||AV_BT)),1):''}${d.paa?btn(d.paa,esc(C(tb.av.bk.trim()||AV_BK)),!d.link):''}</div>`:'';
@@ -2493,7 +2510,7 @@ function avDiscord(P,tb,t){
 }
 function avNotes(P,tb,t){
   const d=avInfo(P,tb,t), out=[];
-  if(!d.F.lim) out.push('Cargá la fecha límite en ⏱ Tiempos del turno (pestaña Tablillas) y aparece sola, con las horas de España y México.');
+  if(!d.F.lim) out.push('Cargá la fecha límite en ⏱ Tiempos del turno (pestaña Tablillas) y aparece sola, en hora '+(P.tz==='ES'?'española':'argentina')+'.');
   if(!d.paa) out.push('Guardá el turno una vez para que se sume el botón del tracker.');
   if(tb.av.l.trim()&&!d.link) out.push('El link del turno tiene que empezar con https://');
   if(S.av.mn&&!d.pj.some(c=>c.p&&c.p.trim())) out.push('Para mencionar, completá “Jugador/a (usuario del foro)” en cada personaje.');
@@ -2546,7 +2563,7 @@ function ttDraft(P,ti){ let all={}; try{ all=JSON.parse(localStorage.getItem(LS_
 function ttSave(P,ti,d){ let all={}; try{ all=JSON.parse(localStorage.getItem(LS_TT)||'{}')||{}; }catch(_){}
   if(!d.c.trim()&&!Object.values(d.x).some(v=>String(v).trim())) delete all[ttKey(P,ti)]; else all[ttKey(P,ti)]=d;
   try{ localStorage.setItem(LS_TT,JSON.stringify(all)); }catch(_){} }
-const ttFecha=d=>zf(d,AR_TZ,{weekday:'long',day:'numeric',month:'long'})+' a las '+zf(d,AR_TZ,{hour:'2-digit',minute:'2-digit',hour12:false});
+const ttFecha=d=>zf(d,TZ(),{weekday:'long',day:'numeric',month:'long'})+' a las '+zf(d,TZ(),{hour:'2-digit',minute:'2-digit',hour12:false});
 function ttHTML(P,tb,t,dr){
   const T=avTone(), C=avClean, F=fase(tb,t), mision=P.title||'Misión';
   const paras=x=>C(x).replace(/ +([.,;:!?])/g,'$1').split(/\n\s*\n/).map(y=>y.trim()).filter(Boolean).map(y=>`<p style="margin:0 0 10px">${esc(y).replace(/\n/g,'<br>')}</p>`).join('');
@@ -2556,7 +2573,7 @@ function ttHTML(P,tb,t,dr){
   const divs=tb.ch.filter(c=>c.n&&String(dr.x[c.n]||'').trim()).map(c=>`<div style="margin-top:16px;padding:14px 18px;border-radius:12px;background:${T.panel};border:1px solid ${T.line};border-left:3px solid ${T.accent};text-align:left"><div style="font-family:${T.fn};font-size:21px;line-height:1.2;color:${T.name};margin-bottom:8px">${esc(C(c.n).trim())}</div>${paras(dr.x[c.n])}</div>`).join('');
   let lim='';
   if(F.lim){ const h=avHusos(F.lim);
-    lim=sep+kicker('✦ Hora límite de posteo ✦')+`<div style="font-family:${T.fn};font-size:20px;color:${T.title};margin:6px 0 2px">${esc(ttFecha(F.lim))} <span style="font-size:13px;color:${T.sub}">(Argentina)</span></div><div style="font-size:12px;color:${T.sub}">${esc(h.es)} en España ✧ ${esc(h.mx)} en México</div>`; }
+    lim=sep+kicker('✦ Hora límite de posteo ✦')+`<div style="font-family:${T.fn};font-size:20px;color:${T.title};margin:6px 0 2px">${esc(ttFecha(F.lim))} <span style="font-size:13px;color:${T.sub}">(hora ${tzName(P)})</span></div>`; }
   return avFontLink(T)+`<div style="max-width:680px;margin:10px auto;padding:28px 30px;border-radius:16px;background:${T.bg};border:1px solid ${T.border};box-shadow:0 0 0 4px ${T.bg},0 0 0 5px ${T.line};color:${T.text};font-family:${T.fb};font-size:14px;line-height:1.65;text-align:center">`
     +`<div style="font-family:${T.fn};font-size:34px;line-height:1.15;color:${T.title}">${esc(C(mision).trim())}</div>`
     +`<div style="font-family:${T.ft};font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:${T.accent};margin-top:8px">✦ Turno ${t} ✦</div>`
@@ -2925,13 +2942,14 @@ function histModal(){
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='themeK'&&S.mode==='master'){ setTheme({k:+el.value}); return; }
+  if(el.dataset.tz&&S.mode==='master'){ if(el.value==='ES') S.party.tz='ES'; else delete S.party.tz; markDirty(); render(); return; }
   if(el.dataset.pth||el.dataset.ptok){ if(S.mode!=='master') return;
     const [ti,ci]=(el.dataset.pth||el.dataset.ptok).split('.').map(Number), tb=S.party.tb[ti], ch=tb.ch[ci], t=el.dataset.t;
-    if(el.dataset.pth){ if(el.value) ch.pt[t]=el.value; else delete ch.pt[t]; } else { if(el.checked) ch.pok[t]=1; else delete ch.pok[t]; }
+    if(el.dataset.pth){ const v=fromField(el.value); if(v) ch.pt[t]=v; else delete ch.pt[t]; } else { if(el.checked) ch.pok[t]=1; else delete ch.pok[t]; }
     const r=aplicarHora(tb,+t,ch); markDirty(); if(e.type==='change'||el.type==='checkbox'){ render(); if(r) toast(`✦ ${ch.n}: turno ${t} = ${ST[r.L]} (${r.why})`); } return; }
   if(el.dataset.fzk||el.dataset.fzh||el.dataset.fzcur!==undefined){ if(S.mode!=='master') return;
     const ti=+(el.dataset.ti??el.dataset.fzcur), tb=S.party.tb[ti], fz=fzOf(tb);
-    if(el.dataset.fzk){ const t=el.dataset.t; fz.t[t]=fz.t[t]||{}; fz.t[t][el.dataset.fzk]=el.value; tb.ch.forEach(c=>aplicarHora(tb,+t,c)); }
+    if(el.dataset.fzk){ const t=el.dataset.t; fz.t[t]=fz.t[t]||{}; fz.t[t][el.dataset.fzk]=fromField(el.value); tb.ch.forEach(c=>aplicarHora(tb,+t,c)); }
     else if(el.dataset.fzh){ fz[el.dataset.fzh]=el.dataset.fzh==='pl'?el.value:(el.value===''?'':+el.value); const t=turnoActual(tb); tb.ch.forEach(c=>aplicarHora(tb,t,c)); }
     else fz.cur=el.value===''?0:+el.value;
     markDirty(); if(e.type==='change'||el.type==='datetime-local') render(); return; }
